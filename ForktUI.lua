@@ -973,7 +973,8 @@ function ForktUI:CreateWindow(options)
         end
         if tab.IsCustomLayout then return end
         tab.Right.Visible = twoCol
-        tab.Left.Size = twoCol and UDim2.new(.5, -6, 0, 0) or UDim2.new(1, 0, 0, 0)
+        tab.Left.Size = twoCol and UDim2.new(.5, -7, 0, 0) or UDim2.new(1, 0, 0, 0)
+        tab.Right.Size = UDim2.new(.5, -7, 0, 0)
         for _, entry in ipairs(tab.SectionList) do
             entry.Frame.Parent = (twoCol and entry.Preferred == "Right") and tab.Right or tab.Left
         end
@@ -1622,15 +1623,17 @@ function ForktUI:CreateWindow(options)
                     end
                 end
 
-                local function toggleShortcut(force)
+                local function toggleShortcut(force, silent)
                     local want = (force ~= nil) and (force == true) or (scHandle == nil)
                     if want and not scHandle then
                         scHandle = addExternalShortcut(scId, data.Name or "Toggle", function() return value end, function(v) set(v) end)
                         scBtn.TextColor3 = T.Accent
+                        if not silent then scheduleAutoSave() end
                     elseif not want and scHandle then
                         scHandle.Remove()
                         scHandle = nil
                         scBtn.TextColor3 = T.Muted
+                        if not silent then scheduleAutoSave() end
                     end
                 end
 
@@ -1640,11 +1643,12 @@ function ForktUI:CreateWindow(options)
                 end)
                 connect(scBtn.Activated, function() toggleShortcut() end)
 
-                if data.Shortcut == true then toggleShortcut(true) end
+                if data.Shortcut == true then toggleShortcut(true, true) end
 
                 local flag = flagKey(data, "Toggle")
                 if flag then
                     window:RegisterFlag(flag, function() return value end, function(v, silent) set(v, silent) end, value)
+                    window:RegisterFlag("__sc_" .. flag, function() return scHandle ~= nil end, function(v) toggleShortcut(v == true, true) end, data.Shortcut == true)
                 end
 
                 return {
@@ -2489,11 +2493,15 @@ function ForktUI:CreateWindow(options)
         end)
 
         -- Responsive grid columns
-        connect(grid:GetPropertyChangedSignal("AbsoluteSize"), function()
+        local function updateGrid()
             local w = grid.AbsoluteSize.X
-            local cols = w >= 480 and 3 or (w >= 260 and 2 or 1)
-            gridLayout.CellSize = UDim2.new(1 / cols, -math.floor(10 * (cols - 1) / cols), 0, 74)
-        end)
+            if w <= 0 then return end
+            local cols = w >= 460 and 3 or (w >= 260 and 2 or 1)
+            local gap = 10 * (cols - 1)
+            gridLayout.CellSize = UDim2.new(1 / cols, -math.ceil(gap / cols) - 1, 0, 74)
+        end
+        connect(grid:GetPropertyChangedSignal("AbsoluteSize"), updateGrid)
+        task.defer(updateGrid)
 
         return tab
     end
