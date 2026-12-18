@@ -2686,6 +2686,28 @@ function ForktUI:CreateWindow(options)
                 if v then window:SaveConfig(autoSaveFile, true) end
             end,
         })
+
+        function window:ClearShortcuts()
+            for flag, entry in pairs(self.Registered) do
+                if tostring(flag):sub(1, 5) == "__sc_" then
+                    self.Flags[flag] = false
+                    if entry and entry.Set then
+                        pcall(entry.Set, false, true)
+                    end
+                end
+            end
+            for id, sc in pairs(self.Shortcuts) do
+                if sc and sc.Remove then pcall(sc.Remove) end
+                self.Shortcuts[id] = nil
+            end
+            updateShortcutVisibility()
+            if self.AutoSave then scheduleAutoSave() end
+        end
+
+        sec:AddButton({Name = "Clear All Shortcuts", Callback = function()
+            window:ClearShortcuts()
+            window:Notify({Title = "Shortcuts", Content = "Semua shortcut berhasil dilepas.", Type = "info"})
+        end})
         return sec
     end
 
