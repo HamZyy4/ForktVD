@@ -1,24 +1,24 @@
 --[[
-    ForktUI  v3.0.0
-    Roblox Luau UI library  |  Credit: ForktHubX (@sukitovone)
-
-    Cara pakai (loader):
-        local ForktUI = loadstring(game:HttpGet("https://raw.githubusercontent.com/USER/REPO/main/dist/ForktUI.lua"))()
-        local Window  = ForktUI:CreateWindow({ Title = "FORKT HUB" })
-        local Tab     = Window:AddTab("Main", "grid")
-        local Section = Tab:AddSection({ Title = "Basic", Description = "Contoh komponen" })
-        Section:AddToggle({ Name = "Toggle", Default = false, Callback = function(v) print(v) end })
+    ForktUI  v3.2.0
+    Roblox Luau UI Library  |  Credit: ForktHubX (@sukitovone)
 
     Opsi CreateWindow:
-        Title, Width (700), Height (440), ToggleKey (RightShift, false = nonaktif),
-        Blur (0), Accent (Color3), Theme ({Background=..., Card=..., ...}), OnClose (function)
+        Title (string), Author (string), Tag / Tags (string | table),
+        Width (700), Height (440), ToggleKey (RightShift, false = nonaktif),
+        Blur (0), Accent (Color3), Theme (table), Folder ("ForktUI"),
+        AutoSave (true), ShowProfile (true), OnClose (function)
 
-    Icon tab: "grid", "eye", "image", "sliders", "gear" atau "rbxassetid://..."
+    Icon tab: "grid", "home", "eye", "image", "sliders", "gear", "shield", "user", "swords", "sun" atau "rbxassetid://..."
 ]]
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local HttpService = game:GetService("HttpService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local LocalizationService = game:GetService("LocalizationService")
+local Stats = game:GetService("Stats")
 local Lighting = game:GetService("Lighting")
 local CoreGui = game:GetService("CoreGui")
 
@@ -36,40 +36,44 @@ if type(env.ForktUI) == "table" and type(env.ForktUI.Destroy) == "function" then
     pcall(function() env.ForktUI:Destroy() end)
 end
 
-local ForktUI = {Version = "3.0.0", Windows = {}}
+local ForktUI = {Version = "3.2.0", Windows = {}}
 ForktUI.__index = ForktUI
 
 ----------------------------------------------------------------------
 -- Tema & animasi
 ----------------------------------------------------------------------
 local THEME = {
-    Background   = Color3.fromRGB(7, 7, 9),
-    Card         = Color3.fromRGB(14, 14, 17),
-    Control      = Color3.fromRGB(26, 25, 31),
-    ControlHover = Color3.fromRGB(36, 35, 42),
-    Border       = Color3.fromRGB(58, 57, 64),
-    Divider      = Color3.fromRGB(38, 37, 43),
-    Text         = Color3.fromRGB(228, 227, 234),
-    Dim          = Color3.fromRGB(139, 136, 147),
-    Muted        = Color3.fromRGB(96, 94, 104),
-    Accent       = Color3.fromRGB(215, 214, 222),
-    AccentText   = Color3.fromRGB(24, 23, 28),
-    Selected     = Color3.fromRGB(34, 34, 38),
-    SwitchOff    = Color3.fromRGB(43, 42, 51),
-    Knob         = Color3.fromRGB(117, 115, 128),
-    Track        = Color3.fromRGB(46, 45, 54),
-    Danger       = Color3.fromRGB(214, 84, 84),
+    Background   = Color3.fromRGB(10, 10, 13),
+    Sidebar      = Color3.fromRGB(13, 13, 17),
+    Card         = Color3.fromRGB(16, 16, 21),
+    Control      = Color3.fromRGB(26, 26, 33),
+    ControlHover = Color3.fromRGB(36, 36, 45),
+    Border       = Color3.fromRGB(52, 52, 62),
+    Divider      = Color3.fromRGB(34, 34, 42),
+    Text         = Color3.fromRGB(235, 235, 242),
+    Dim          = Color3.fromRGB(145, 144, 156),
+    Muted        = Color3.fromRGB(98, 97, 108),
+    Accent       = Color3.fromRGB(215, 214, 224),
+    AccentText   = Color3.fromRGB(20, 20, 24),
+    Selected     = Color3.fromRGB(34, 34, 42),
+    SwitchOff    = Color3.fromRGB(43, 42, 52),
+    Knob         = Color3.fromRGB(122, 120, 134),
+    Track        = Color3.fromRGB(44, 44, 54),
+    Success      = Color3.fromRGB(82, 204, 138),
+    Warning      = Color3.fromRGB(232, 178, 76),
+    Danger       = Color3.fromRGB(224, 86, 86),
+    Info         = Color3.fromRGB(96, 165, 250),
 }
 
 local FAST   = TweenInfo.new(0.14, Enum.EasingStyle.Quad,  Enum.EasingDirection.Out)
-local EASE   = TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-local PAGE   = TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-local DROP   = TweenInfo.new(0.30, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-local WINDOW = TweenInfo.new(0.36, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut)
-local POP    = TweenInfo.new(0.34, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local EASE   = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local PAGE   = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local DROP   = TweenInfo.new(0.26, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local WINDOW = TweenInfo.new(0.30, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local POP    = TweenInfo.new(0.30, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 local SLIDE  = TweenInfo.new(0.08, Enum.EasingStyle.Quad,  Enum.EasingDirection.Out)
 
-local HEADER = 42
+local HEADER = 46
 
 ----------------------------------------------------------------------
 -- Helper
@@ -110,8 +114,6 @@ local function label(parent, value, size, color, bold)
     }, parent)
 end
 
--- Tween dengan pembatalan otomatis: tween lama dengan properti yang sama dibatalkan,
--- jadi klik cepat tidak menumpuk dan animasi tidak "berebut".
 local running = setmetatable({}, {__mode = "k"})
 local function tween(object, info, properties)
     local keys = {}
@@ -146,6 +148,40 @@ local function countDecimals(n)
     return decimals and #decimals or 0
 end
 
+local function detectExecutor()
+    if type(identifyexecutor) == "function" then
+        local ok, name, ver = pcall(identifyexecutor)
+        if ok and name then
+            return ver and (tostring(name) .. " " .. tostring(ver)) or tostring(name)
+        end
+    end
+    if type(getexecutorname) == "function" then
+        local ok, name = pcall(getexecutorname)
+        if ok and name then return tostring(name) end
+    end
+    return "Unknown"
+end
+
+local function colorToHex(c)
+    return string.format("#%02X%02X%02X",
+        math.clamp(math.round(c.R * 255), 0, 255),
+        math.clamp(math.round(c.G * 255), 0, 255),
+        math.clamp(math.round(c.B * 255), 0, 255)
+    )
+end
+
+local function hexToColor(hex)
+    hex = tostring(hex or ""):gsub("#", ""):gsub("%s+", "")
+    if #hex ~= 6 then return nil end
+    local r = tonumber(hex:sub(1, 2), 16)
+    local g = tonumber(hex:sub(3, 4), 16)
+    local b = tonumber(hex:sub(5, 6), 16)
+    if r and g and b then
+        return Color3.fromRGB(r, g, b)
+    end
+    return nil
+end
+
 local function resolveParent()
     if typeof(gethui) == "function" then
         local ok, ui = pcall(gethui)
@@ -160,7 +196,7 @@ local function resolveParent()
     return player:WaitForChild("PlayerGui")
 end
 
--- Hapus sisa GUI lama (mis. dari versi sebelumnya)
+-- Hapus sisa GUI lama
 for _, holder in ipairs({player:FindFirstChild("PlayerGui"), CoreGui}) do
     pcall(function()
         local old = holder and holder:FindFirstChild("ForktUI")
@@ -173,7 +209,42 @@ pcall(function()
 end)
 
 ----------------------------------------------------------------------
--- Ikon vektor (tanpa emoji / font glyph)
+-- File System & Config Serialization
+----------------------------------------------------------------------
+local fs = {
+    hasFS = (type(writefile) == "function" and type(readfile) == "function"),
+    isfolder = type(isfolder) == "function" and isfolder or function() return false end,
+    makefolder = type(makefolder) == "function" and makefolder or function() end,
+    isfile = type(isfile) == "function" and isfile or function() return false end,
+    writefile = type(writefile) == "function" and writefile or function() end,
+    readfile = type(readfile) == "function" and readfile or function() return "" end,
+    delfile = type(delfile) == "function" and delfile or function() end,
+    listfiles = type(listfiles) == "function" and listfiles or function() return {} end,
+}
+
+local function encodeValue(val)
+    local t = typeof(val)
+    if t == "Color3" then
+        return {__type = "Color3", r = val.R, g = val.G, b = val.B}
+    elseif t == "EnumItem" then
+        return {__type = "KeyCode", name = val.Name}
+    end
+    return val
+end
+
+local function decodeValue(val)
+    if type(val) == "table" then
+        if val.__type == "Color3" then
+            return Color3.new(val.r or 1, val.g or 1, val.b or 1)
+        elseif val.__type == "KeyCode" then
+            return val.name or "None"
+        end
+    end
+    return val
+end
+
+----------------------------------------------------------------------
+-- Ikon vektor
 ----------------------------------------------------------------------
 local function buildIcon(parent, kind, color)
     local holder = create("Frame", {Size = UDim2.fromOffset(18, 18), BackgroundTransparency = 1}, parent)
@@ -197,31 +268,36 @@ local function buildIcon(parent, kind, color)
         return frame
     end
 
-    kind = kind or ""
-    if type(kind) == "string" and kind:sub(1, 5) == "rbxas" then
+    kind = tostring(kind or "")
+    if kind:sub(1, 5) == "rbxas" or kind:sub(1, 7) == "http://" or kind:sub(1, 8) == "https://" then
         local image = create("ImageLabel", {
             Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = kind, ImageColor3 = color,
         }, holder)
         parts[1] = {image, "ImageColor3"}
-    elseif kind == "grid" then
+    elseif kind == "home" or kind == "house" then
+        local roof = box(3, 5, 12, 2, 1); roof.Rotation = 0
+        box(5, 3, 8, 2, 1)
+        local body = create("Frame", {Position = UDim2.fromOffset(4, 7), Size = UDim2.fromOffset(10, 8)}, holder)
+        corner(body, 2); outlined(body, 1.8)
+    elseif kind == "grid" or kind == "layout-dashboard" then
         box(1, 1, 7, 7, 2); box(10, 1, 7, 7, 2); box(1, 10, 7, 7, 2); box(10, 10, 7, 7, 2)
     elseif kind == "eye" then
         local eye = create("Frame", {Position = UDim2.fromOffset(2, 5), Size = UDim2.fromOffset(14, 8)}, holder)
         corner(eye, 8); outlined(eye, 2)
         box(6, 6, 6, 6, 3)
-    elseif kind == "image" then
+    elseif kind == "image" or kind == "sun" then
         local frame = create("Frame", {Position = UDim2.fromOffset(2, 3), Size = UDim2.fromOffset(14, 12)}, holder)
         corner(frame, 3); outlined(frame, 2)
         box(10, 6, 3, 3, 2)
         local hill = box(4, 10, 7, 2, 1)
         hill.Rotation = -35
-    elseif kind == "sliders" then
+    elseif kind == "sliders" or kind == "gamepad-2" then
         local ys, xs = {4, 9, 14}, {10, 4, 8}
         for index = 1, 3 do
             box(1, ys[index], 16, 2, 1)
             box(xs[index], ys[index] - 2, 4, 6, 2)
         end
-    elseif kind == "gear" then
+    elseif kind == "gear" or kind == "user-round-cog" then
         local ring = create("Frame", {Position = UDim2.fromOffset(4, 4), Size = UDim2.fromOffset(10, 10)}, holder)
         corner(ring, 5); outlined(ring, 2)
         for index = 0, 7 do
@@ -233,8 +309,16 @@ local function buildIcon(parent, kind, color)
             }, holder))
             corner(tooth, 1)
         end
+    elseif kind == "user" or kind == "user-round" then
+        local head = create("Frame", {Position = UDim2.fromOffset(6, 2), Size = UDim2.fromOffset(6, 6)}, holder)
+        corner(head, 3); outlined(head, 1.8)
+        local torso = create("Frame", {Position = UDim2.fromOffset(3, 10), Size = UDim2.fromOffset(12, 6)}, holder)
+        corner(torso, 4); outlined(torso, 1.8)
+    elseif kind == "swords" or kind == "crosshair" then
+        local b1 = box(2, 8, 14, 2, 1); b1.Rotation = 45
+        local b2 = box(2, 8, 14, 2, 1); b2.Rotation = -45
     else
-        box(6, 6, 6, 6, 3)
+        box(5, 5, 8, 8, 3)
     end
 
     local api = {Instance = holder}
@@ -250,7 +334,15 @@ local function buildIcon(parent, kind, color)
     return api
 end
 
-local function buildLogo(parent, color)
+local function buildLogo(parent, color, customIcon)
+    if type(customIcon) == "string" and (customIcon:sub(1, 5) == "rbxas" or customIcon:sub(1, 4) == "http") then
+        local img = create("ImageLabel", {
+            Size = UDim2.fromOffset(22, 22), BackgroundTransparency = 1,
+            Image = customIcon, ScaleType = Enum.ScaleType.Fit,
+        }, parent)
+        corner(img, 5)
+        return img
+    end
     local logo = create("Frame", {Size = UDim2.fromOffset(22, 22), BackgroundTransparency = 1}, parent)
     local function bar(x, y, w, h)
         create("Frame", {
@@ -335,13 +427,18 @@ function ForktUI:CreateWindow(options)
     if syn and syn.protect_gui then pcall(syn.protect_gui, gui) end
     gui.Parent = parent
 
+    local folderName = tostring(options.Folder or "ForktUI_Configs")
+    local autoSaveEnabled = options.AutoSave ~= false
+
     local window = {
         Gui = gui, Tabs = {}, ActiveTab = nil,
         Minimized = false, Visible = true, Destroyed = false,
+        Theme = T, Folder = folderName, AutoSave = autoSaveEnabled,
+        Flags = {}, Registered = {}, Shortcuts = {},
+        _onOpen = {}, _onClose = {}, _onDestroy = {},
     }
     table.insert(ForktUI.Windows, window)
 
-    -- Koneksi dikelola terpusat supaya tidak bocor saat Destroy
     local connections = {}
     local function connect(signal, handler)
         local connection = signal:Connect(handler)
@@ -359,6 +456,190 @@ function ForktUI:CreateWindow(options)
     end
 
     ------------------------------------------------------------------
+    -- Config Manager & Auto-Save Logic
+    ------------------------------------------------------------------
+    local function ensureFolder()
+        if not fs.hasFS then return false end
+        pcall(function()
+            if not fs.isfolder(folderName) then fs.makefolder(folderName) end
+        end)
+        return true
+    end
+    ensureFolder()
+
+    local function configPath(name)
+        local clean = tostring(name or "default"):gsub("[^%w%._%-]", "_")
+        return folderName .. "/" .. clean .. ".json"
+    end
+
+    local autoSaveFile = "_autosave"
+    local saveQueued = false
+
+    local function collectConfigData()
+        local data = {}
+        for flag, entry in pairs(window.Registered) do
+            local ok, val = pcall(entry.Get)
+            if ok and val ~= nil then
+                data[flag] = encodeValue(val)
+            end
+        end
+        return data
+    end
+
+    local function applyConfigData(data, silent)
+        if type(data) ~= "table" then return end
+        for flag, raw in pairs(data) do
+            local decoded = decodeValue(raw)
+            window.Flags[flag] = decoded
+            local entry = window.Registered[flag]
+            if entry and entry.Set then
+                pcall(entry.Set, decoded, silent)
+            end
+        end
+    end
+
+    -- Muat autosave di awal sebelum komponen dibuat agar nilai langsung terisi
+    local autoSaveCache = {}
+    if autoSaveEnabled and fs.hasFS then
+        pcall(function()
+            local path = configPath(autoSaveFile)
+            if fs.isfile(path) then
+                local raw = fs.readfile(path)
+                if raw and raw ~= "" then
+                    local decoded = HttpService:JSONDecode(raw)
+                    if type(decoded) == "table" then
+                        autoSaveCache = decoded
+                        for flag, val in pairs(decoded) do
+                            window.Flags[flag] = decodeValue(val)
+                        end
+                    end
+                end
+            end
+        end)
+    end
+
+    local function scheduleAutoSave()
+        if not window.AutoSave or not fs.hasFS or window.Destroyed then return end
+        if saveQueued then return end
+        saveQueued = true
+        task.delay(0.6, function()
+            saveQueued = false
+            if window.AutoSave and not window.Destroyed then
+                window:SaveConfig(autoSaveFile, true)
+            end
+        end)
+    end
+
+    function window:RegisterFlag(flag, getter, setter, defaultVal)
+        if not flag or flag == "" then return end
+        self.Registered[flag] = {Get = getter, Set = setter}
+        if self.AutoSave and autoSaveCache[flag] ~= nil then
+            local saved = decodeValue(autoSaveCache[flag])
+            self.Flags[flag] = saved
+            task.defer(function()
+                pcall(setter, saved, false)
+            end)
+        elseif defaultVal ~= nil then
+            self.Flags[flag] = defaultVal
+        end
+    end
+
+    function window:SaveConfig(name, quiet)
+        if not fs.hasFS then
+            if not quiet then window:Notify({Title = "Config", Content = "Executor tidak mendukung writefile.", Type = "error"}) end
+            return false
+        end
+        ensureFolder()
+        local data = collectConfigData()
+        local ok, err = pcall(function()
+            fs.writefile(configPath(name), HttpService:JSONEncode(data))
+        end)
+        if not quiet then
+            if ok then
+                window:Notify({Title = "Config Saved", Content = "Config '" .. tostring(name) .. "' berhasil disimpan.", Type = "success"})
+            else
+                window:Notify({Title = "Config Error", Content = tostring(err), Type = "error"})
+            end
+        end
+        return ok
+    end
+
+    function window:LoadConfig(name, quiet)
+        if not fs.hasFS then
+            if not quiet then window:Notify({Title = "Config", Content = "Executor tidak mendukung readfile.", Type = "error"}) end
+            return false
+        end
+        local path = configPath(name)
+        if not fs.isfile(path) then
+            if not quiet then window:Notify({Title = "Config", Content = "Config '" .. tostring(name) .. "' tidak ditemukan.", Type = "warning"}) end
+            return false
+        end
+        local ok, err = pcall(function()
+            local raw = fs.readfile(path)
+            local decoded = HttpService:JSONDecode(raw)
+            applyConfigData(decoded, false)
+        end)
+        if not quiet then
+            if ok then
+                window:Notify({Title = "Config Loaded", Content = "Config '" .. tostring(name) .. "' berhasil dimuat.", Type = "success"})
+            else
+                window:Notify({Title = "Config Error", Content = tostring(err), Type = "error"})
+            end
+        end
+        if ok and window.AutoSave then scheduleAutoSave() end
+        return ok
+    end
+
+    function window:DeleteConfig(name, quiet)
+        if not fs.hasFS then return false end
+        local path = configPath(name)
+        if not fs.isfile(path) then
+            if not quiet then window:Notify({Title = "Config", Content = "Config tidak ditemukan.", Type = "warning"}) end
+            return false
+        end
+        local ok = pcall(function() fs.delfile(path) end)
+        if not quiet and ok then
+            window:Notify({Title = "Config Deleted", Content = "Config '" .. tostring(name) .. "' dihapus.", Type = "info"})
+        end
+        return ok
+    end
+
+    function window:GetConfigs()
+        local list = {}
+        if not fs.hasFS then return list end
+        ensureFolder()
+        pcall(function()
+            for _, file in ipairs(fs.listfiles(folderName)) do
+                local name = tostring(file):match("([^/\\]+)%.json$")
+                if name and name ~= autoSaveFile then
+                    list[#list + 1] = name
+                end
+            end
+        end)
+        table.sort(list)
+        return list
+    end
+
+    window.ConfigManager = {
+        Save = function(_, name) return window:SaveConfig(name) end,
+        Load = function(_, name) return window:LoadConfig(name) end,
+        Delete = function(_, name) return window:DeleteConfig(name) end,
+        List = function(_) return window:GetConfigs() end,
+        CreateConfig = function(_, name)
+            local cfgName = tostring(name or "default")
+            return {
+                Save = function() return window:SaveConfig(cfgName, true) end,
+                Load = function() return window:LoadConfig(cfgName, true) end,
+                Register = function(_, flag, ref)
+                    if ref and type(ref.Get) == "function" and type(ref.Set) == "function" then
+                        window:RegisterFlag(flag, ref.Get, ref.Set)
+                    end
+                end,
+            }
+        end,
+    }
+
+    ------------------------------------------------------------------
     -- Metrik responsif
     ------------------------------------------------------------------
     local W, H, compact, twoCol, sidebarW
@@ -367,29 +648,25 @@ function ForktUI:CreateWindow(options)
 
     local function measure()
         local vp = viewport()
-        local maxW = math.max(280, options.Width or 700)
-        local maxH = math.max(190, options.Height or 440)
-        W = math.clamp(math.floor(vp.X * 0.94), 280, maxW)
-        H = math.clamp(math.floor(vp.Y * 0.86), 190, maxH)
+        local maxW = math.max(300, options.Width or 740)
+        local maxH = math.max(220, options.Height or 470)
+        W = math.clamp(math.floor(vp.X * 0.94), 300, maxW)
+        H = math.clamp(math.floor(vp.Y * 0.86), 220, maxH)
         compact = W < 560
-        sidebarW = compact and 54 or 150
-        twoCol = (W - sidebarW) >= 480
-    end
-
-    local function currentWidth()
-        return window.Minimized and math.min(W, 230) or W
+        sidebarW = compact and 56 or 162
+        twoCol = (W - sidebarW) >= 470
     end
 
     local function clampPos()
         local vp = viewport()
         pos = Vector2.new(
-            math.clamp(pos.X, 60 - currentWidth(), vp.X - 60),
+            math.clamp(pos.X, 60 - W, vp.X - 60),
             math.clamp(pos.Y, 0, math.max(0, vp.Y - HEADER - 8))
         )
     end
 
     ------------------------------------------------------------------
-    -- Struktur utama
+    -- Struktur utama (Tanpa Shadow jelek)
     ------------------------------------------------------------------
     measure()
 
@@ -400,54 +677,111 @@ function ForktUI:CreateWindow(options)
         AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5),
         Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
     }, root)
-    local fxScale = create("UIScale", {Scale = .9}, fx)
-
-    local shadow = create("Frame", {
-        Position = UDim2.new(0, -14, 0, -8), Size = UDim2.new(1, 28, 1, 28),
-        BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1,
-        BorderSizePixel = 0, ZIndex = 0,
-    }, fx)
-    corner(shadow, 24)
+    local fxScale = create("UIScale", {Scale = .92}, fx)
 
     local shell = create("Frame", {
         Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.Background, BorderSizePixel = 0,
         ClipsDescendants = true, Active = true, ZIndex = 1,
     }, fx)
-    corner(shell, 14)
-    local shellStroke = stroke(shell, Color3.fromRGB(150, 150, 156), 1.5, 0)
-    create("UIGradient", {
-        Rotation = 90,
-        Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(205, 205, 209)),
-            ColorSequenceKeypoint.new(.25, Color3.fromRGB(110, 110, 116)),
-            ColorSequenceKeypoint.new(.7, Color3.fromRGB(62, 62, 66)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(104, 104, 109)),
-        }),
-        Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, .05),
-            NumberSequenceKeypoint.new(.5, .4),
-            NumberSequenceKeypoint.new(1, .2),
-        }),
-    }, shellStroke)
+    corner(shell, 12)
+    stroke(shell, T.Border, 1.2, 0.15)
 
     -- Header
     local header = create("TextButton", {
-        Size = UDim2.new(1, 0, 0, HEADER), BackgroundColor3 = Color3.fromRGB(60, 60, 63),
+        Size = UDim2.new(1, 0, 0, HEADER), BackgroundColor3 = T.Sidebar,
         BorderSizePixel = 0, Text = "", AutoButtonColor = false,
     }, shell)
-    corner(header, 14)
     create("UIGradient", {
         Rotation = 90,
         Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 70, 73)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(14, 14, 16)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 28, 35)),
+            ColorSequenceKeypoint.new(1, T.Sidebar),
         }),
     }, header)
 
-    local logo = buildLogo(header, Color3.fromRGB(240, 240, 244))
-    logo.AnchorPoint = Vector2.new(0, .5); logo.Position = UDim2.new(0, 14, .5, 0)
-    local title = label(header, options.Title or "ForktUI", 14, Color3.fromRGB(248, 248, 250), true)
-    title.Position = UDim2.new(0, 46, 0, 0); title.Size = UDim2.new(1, -130, 1, 0)
+    local logo = buildLogo(header, T.Text, options.Icon)
+    logo.AnchorPoint = Vector2.new(0, .5)
+    logo.Position = UDim2.new(0, 14, .5, 0)
+
+    -- Container Title + Author + Tags di Header
+    local headerLeft = create("Frame", {
+        Position = UDim2.new(0, 44, 0, 0), Size = UDim2.new(1, -126, 1, 0),
+        BackgroundTransparency = 1, ClipsDescendants = true,
+    }, header)
+    create("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal,
+        VerticalAlignment = Enum.VerticalAlignment.Center,
+        Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder,
+    }, headerLeft)
+
+    local titleHolder = create("Frame", {
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X,
+        BackgroundTransparency = 1, LayoutOrder = 1,
+    }, headerLeft)
+    local hasAuthor = options.Author ~= nil and tostring(options.Author) ~= ""
+    local titleLbl = create("TextLabel", {
+        BackgroundTransparency = 1,
+        Position = UDim2.fromOffset(0, hasAuthor and 6 or 0),
+        Size = UDim2.new(0, 0, 0, hasAuthor and 18 or HEADER),
+        AutomaticSize = Enum.AutomaticSize.X,
+        Font = Enum.Font.GothamBold, Text = options.Title or "ForktUI",
+        TextSize = 14, TextColor3 = T.Text,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Center,
+    }, titleHolder)
+
+    local authorLbl = create("TextLabel", {
+        BackgroundTransparency = 1,
+        Position = UDim2.fromOffset(0, 24),
+        Size = UDim2.new(0, 0, 0, 14),
+        AutomaticSize = Enum.AutomaticSize.X,
+        Font = Enum.Font.GothamMedium,
+        Text = hasAuthor and ("by " .. tostring(options.Author)) or "",
+        TextSize = 10, TextColor3 = T.Dim,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Center,
+        Visible = hasAuthor,
+    }, titleHolder)
+
+    local tagHolder = create("Frame", {
+        Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X,
+        BackgroundTransparency = 1, LayoutOrder = 2,
+    }, headerLeft)
+    create("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal,
+        VerticalAlignment = Enum.VerticalAlignment.Center,
+        Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
+    }, tagHolder)
+
+    local tagCount = 0
+    function window:AddTag(tagText, tagColor)
+        if type(tagText) == "table" then
+            tagColor = tagText.Color
+            tagText = tagText.Title or tagText.Text
+        end
+        if not tagText or tostring(tagText) == "" then return end
+        tagCount = tagCount + 1
+        local accentCol = typeof(tagColor) == "Color3" and tagColor or T.Accent
+        local pill = create("Frame", {
+            Size = UDim2.new(0, 0, 0, 20), AutomaticSize = Enum.AutomaticSize.X,
+            BackgroundColor3 = T.Control, BorderSizePixel = 0, LayoutOrder = tagCount,
+        }, tagHolder)
+        corner(pill, 6)
+        stroke(pill, accentCol, 1, 0.55)
+        pad(pill, 7, 7, 0, 0)
+        create("TextLabel", {
+            Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X,
+            BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
+            Text = tostring(tagText), TextSize = 10, TextColor3 = accentCol,
+        }, pill)
+        return pill
+    end
+    window.Tag = window.AddTag
+
+    if options.Tag then window:AddTag(options.Tag, options.TagColor) end
+    if type(options.Tags) == "table" then
+        for _, tg in ipairs(options.Tags) do window:AddTag(tg) end
+    end
 
     create("Frame", {
         AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 1),
@@ -457,50 +791,115 @@ function ForktUI:CreateWindow(options)
     local function headerButton(xOffset)
         local button = create("TextButton", {
             AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, xOffset, .5, 0),
-            Size = UDim2.fromOffset(30, 28), BackgroundColor3 = T.ControlHover,
+            Size = UDim2.fromOffset(28, 28), BackgroundColor3 = T.ControlHover,
             BackgroundTransparency = 1, Text = "", AutoButtonColor = false,
         }, header)
         corner(button, 7)
-        connect(button.MouseEnter, function() tween(button, FAST, {BackgroundTransparency = .25}) end)
+        connect(button.MouseEnter, function() tween(button, FAST, {BackgroundTransparency = .2}) end)
         connect(button.MouseLeave, function() tween(button, FAST, {BackgroundTransparency = 1}) end)
         return button
     end
 
-    local minButton = headerButton(-44)
+    local minButton = headerButton(-42)
     local minDash = create("Frame", {
         AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = UDim2.fromOffset(11, 2),
         BackgroundColor3 = T.Text, BorderSizePixel = 0,
     }, minButton)
     corner(minDash, 1)
-    local minBox = create("Frame", {
-        AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = UDim2.fromOffset(9, 9),
-        BackgroundTransparency = 1, Visible = false,
-    }, minButton)
-    corner(minBox, 2); stroke(minBox, T.Text, 1.6, 0)
 
     local closeButton = headerButton(-10)
     for _, rotation in ipairs({45, -45}) do
         local bar = create("Frame", {
-            AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = UDim2.fromOffset(13, 2),
+            AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5), Size = UDim2.fromOffset(12, 2),
             Rotation = rotation, BackgroundColor3 = T.Text, BorderSizePixel = 0,
         }, closeButton)
         corner(bar, 1)
     end
-    connect(closeButton.MouseEnter, function() tween(closeButton, FAST, {BackgroundColor3 = T.Danger}) end)
-    connect(closeButton.MouseLeave, function() tween(closeButton, FAST, {BackgroundColor3 = T.ControlHover}) end)
+    connect(closeButton.MouseEnter, function() tween(closeButton, FAST, {BackgroundColor3 = T.Danger, BackgroundTransparency = 0.15}) end)
+    connect(closeButton.MouseLeave, function() tween(closeButton, FAST, {BackgroundColor3 = T.ControlHover, BackgroundTransparency = 1}) end)
 
-    -- Body (ukuran tetap supaya layout tidak ikut berubah saat minimize)
+    ------------------------------------------------------------------
+    -- Minimized Floating Pill (Perbagus Minimize)
+    ------------------------------------------------------------------
+    local miniPill = create("TextButton", {
+        Position = UDim2.fromOffset(20, 20), Size = UDim2.fromOffset(172, 38),
+        BackgroundColor3 = T.Sidebar, BorderSizePixel = 0, Text = "",
+        AutoButtonColor = false, Visible = false, Active = true, ZIndex = 40,
+    }, gui)
+    corner(miniPill, 19)
+    stroke(miniPill, T.Border, 1.2, 0.1)
+    local miniScale = create("UIScale", {Scale = 0.9}, miniPill)
+    local miniLogo = buildLogo(miniPill, T.Text, options.Icon)
+    miniLogo.AnchorPoint = Vector2.new(0, .5)
+    miniLogo.Position = UDim2.new(0, 10, .5, 0)
+    local miniText = label(miniPill, options.Title or "ForktUI", 12, T.Text, true)
+    miniText.Position = UDim2.fromOffset(38, 0)
+    miniText.Size = UDim2.new(1, -68, 1, 0)
+    local miniRestoreIcon = create("Frame", {
+        AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, -10, .5, 0),
+        Size = UDim2.fromOffset(20, 20), BackgroundColor3 = T.Control, BorderSizePixel = 0,
+    }, miniPill)
+    corner(miniRestoreIcon, 10)
+    local miniBox = create("Frame", {
+        AnchorPoint = Vector2.new(.5, .5), Position = UDim2.fromScale(.5, .5),
+        Size = UDim2.fromOffset(8, 8), BackgroundTransparency = 1,
+    }, miniRestoreIcon)
+    corner(miniBox, 2); stroke(miniBox, T.Text, 1.5, 0)
+
+    ------------------------------------------------------------------
+    -- Body, Sidebar (dengan User Profile di atas), PageArea
+    ------------------------------------------------------------------
     local body = create("Frame", {
         Position = UDim2.fromOffset(0, HEADER), Size = UDim2.fromOffset(W, H - HEADER),
         BackgroundTransparency = 1, ClipsDescendants = true,
     }, shell)
 
+    local sidebarHolder = create("Frame", {
+        Size = UDim2.new(0, sidebarW, 1, 0), BackgroundColor3 = T.Sidebar, BorderSizePixel = 0,
+    }, body)
+
+    local showProfile = options.ShowProfile ~= false
+    local profileH = showProfile and 54 or 0
+    local sideProfile = create("Frame", {
+        Size = UDim2.new(1, 0, 0, profileH), BackgroundTransparency = 1, Visible = showProfile,
+    }, sidebarHolder)
+    if showProfile then
+        local profInner = create("Frame", {
+            Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 40),
+            BackgroundColor3 = T.Card, BorderSizePixel = 0, ClipsDescendants = true,
+        }, sideProfile)
+        corner(profInner, 8); stroke(profInner, T.Border, 1, 0.4)
+
+        local avatar = create("ImageLabel", {
+            AnchorPoint = Vector2.new(0, .5), Position = UDim2.new(0, 6, .5, 0),
+            Size = UDim2.fromOffset(28, 28), BackgroundColor3 = T.Control, BorderSizePixel = 0,
+        }, profInner)
+        corner(avatar, 14)
+        task.spawn(function()
+            local ok, url = pcall(function()
+                return Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+            end)
+            if ok and url and avatar.Parent then avatar.Image = url end
+        end)
+
+        local dispLbl = label(profInner, player.DisplayName, 11, T.Text, true)
+        dispLbl.Position = UDim2.fromOffset(40, 5); dispLbl.Size = UDim2.new(1, -46, 0, 14)
+        local userLbl = label(profInner, "@" .. player.Name, 10, T.Dim, false)
+        userLbl.Position = UDim2.fromOffset(40, 20); userLbl.Size = UDim2.new(1, -46, 0, 14)
+
+        window._sideProfileInner = profInner
+        window._sideProfileAvatar = avatar
+        window._sideProfileDisp = dispLbl
+        window._sideProfileUser = userLbl
+    end
+
     local sidebar = create("ScrollingFrame", {
-        Size = UDim2.new(0, sidebarW, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
+        Position = UDim2.fromOffset(0, profileH), Size = UDim2.new(1, 0, 1, -profileH),
+        BackgroundTransparency = 1, BorderSizePixel = 0,
         ScrollBarThickness = 0, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(),
         ScrollingDirection = Enum.ScrollingDirection.Y,
-    }, body)
-    pad(sidebar, 8, 8, 10, 10)
+    }, sidebarHolder)
+    pad(sidebar, 8, 8, 6, 10)
     create("UIListLayout", {Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder}, sidebar)
 
     local separator = create("Frame", {
@@ -512,16 +911,52 @@ function ForktUI:CreateWindow(options)
         BackgroundTransparency = 1, ClipsDescendants = true,
     }, body)
 
-    -- Toast
+    ------------------------------------------------------------------
+    -- Redesigned Toast / Notification Container
+    ------------------------------------------------------------------
     local toasts = create("Frame", {
-        AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -12, 1, -12),
-        Size = UDim2.new(0, 250, 1, -24), BackgroundTransparency = 1, ZIndex = 50,
+        AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -14),
+        Size = UDim2.new(0, 290, 1, -28), BackgroundTransparency = 1, ZIndex = 60,
     }, gui)
     create("UIListLayout", {
         Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder,
         VerticalAlignment = Enum.VerticalAlignment.Bottom,
         HorizontalAlignment = Enum.HorizontalAlignment.Right,
     }, toasts)
+
+    ------------------------------------------------------------------
+    -- External Shortcuts Overlay (Draggable Floating Panel)
+    ------------------------------------------------------------------
+    local shortcutFrame = create("Frame", {
+        Position = UDim2.fromOffset(18, 80), Size = UDim2.new(0, 168, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundColor3 = T.Sidebar, BorderSizePixel = 0,
+        Visible = false, Active = true, ZIndex = 35,
+    }, gui)
+    corner(shortcutFrame, 10); stroke(shortcutFrame, T.Border, 1, 0.2)
+    create("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder}, shortcutFrame)
+
+    local scHeader = create("TextButton", {
+        Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1,
+        Text = "", AutoButtonColor = false, LayoutOrder = 1,
+    }, shortcutFrame)
+    local scTitle = label(scHeader, "Shortcuts", 11, T.Dim, true)
+    scTitle.Position = UDim2.fromOffset(10, 0); scTitle.Size = UDim2.new(1, -20, 1, 0)
+    create("Frame", {
+        Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = T.Divider, BorderSizePixel = 0, LayoutOrder = 2,
+    }, shortcutFrame)
+    local scList = create("Frame", {
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1, LayoutOrder = 3,
+    }, shortcutFrame)
+    pad(scList, 6, 6, 6, 6)
+    create("UIListLayout", {Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder}, scList)
+
+    local function updateShortcutVisibility()
+        local count = 0
+        for _ in pairs(window.Shortcuts) do count = count + 1 end
+        shortcutFrame.Visible = count > 0
+    end
 
     ------------------------------------------------------------------
     -- Layout
@@ -532,9 +967,10 @@ function ForktUI:CreateWindow(options)
             icon.AnchorPoint = Vector2.new(.5, .5); icon.Position = UDim2.new(.5, 0, .5, 0)
             tab.Caption.Visible = false
         else
-            icon.AnchorPoint = Vector2.new(0, .5); icon.Position = UDim2.new(0, 13, .5, 0)
+            icon.AnchorPoint = Vector2.new(0, .5); icon.Position = UDim2.new(0, 12, .5, 0)
             tab.Caption.Visible = true
         end
+        if tab.IsCustomLayout then return end
         tab.Right.Visible = twoCol
         tab.Left.Size = twoCol and UDim2.new(.5, -6, 0, 0) or UDim2.new(1, 0, 0, 0)
         for _, entry in ipairs(tab.SectionList) do
@@ -551,18 +987,27 @@ function ForktUI:CreateWindow(options)
         end
         clampPos()
         root.Position = UDim2.fromOffset(pos.X, pos.Y)
-        root.Size = window.Minimized and UDim2.fromOffset(math.min(W, 230), HEADER) or UDim2.fromOffset(W, H)
+        root.Size = UDim2.fromOffset(W, H)
         body.Size = UDim2.fromOffset(W, H - HEADER)
-        sidebar.Size = UDim2.new(0, sidebarW, 1, 0)
+        sidebarHolder.Size = UDim2.new(0, sidebarW, 1, 0)
+        if showProfile and window._sideProfileInner then
+            window._sideProfileDisp.Visible = not compact
+            window._sideProfileUser.Visible = not compact
+            if compact then
+                window._sideProfileAvatar.Position = UDim2.new(.5, -14, .5, 0)
+            else
+                window._sideProfileAvatar.Position = UDim2.new(0, 6, .5, 0)
+            end
+        end
         separator.Position = UDim2.new(0, sidebarW, 0, 0)
         pageArea.Position = UDim2.new(0, sidebarW + 1, 0, 0)
         pageArea.Size = UDim2.new(1, -(sidebarW + 1), 1, 0)
-        toasts.Size = UDim2.new(0, compact and 210 or 250, 1, -24)
+        toasts.Size = UDim2.new(0, compact and 240 or 290, 1, -28)
         for _, tab in ipairs(window.Tabs) do layoutTab(tab) end
     end
 
     ------------------------------------------------------------------
-    -- Drag terpusat (satu koneksi untuk semua: window & slider)
+    -- Drag terpusat
     ------------------------------------------------------------------
     local activeDrag
     local function beginDrag(input, move, stop)
@@ -593,13 +1038,48 @@ function ForktUI:CreateWindow(options)
                 clampPos()
                 root.Position = UDim2.fromOffset(pos.X, pos.Y)
             end
+        end)
+    end)
+
+    -- Drag untuk Minimized Pill
+    local miniPos = Vector2.new(20, 20)
+    connect(miniPill.InputBegan, function(input)
+        if not isPointer(input) then return end
+        local startPointer, startMini, moved = input.Position, miniPos, false
+        beginDrag(input, function(current)
+            local delta = current.Position - startPointer
+            if delta.Magnitude > 6 then moved = true end
+            if moved then
+                local vp = viewport()
+                miniPos = Vector2.new(
+                    math.clamp(startMini.X + delta.X, 4, vp.X - 176),
+                    math.clamp(startMini.Y + delta.Y, 4, vp.Y - 42)
+                )
+                miniPill.Position = UDim2.fromOffset(miniPos.X, miniPos.Y)
+            end
         end, function()
-            if not moved and window.Minimized then window:SetMinimized(false) end
+            if not moved then window:SetMinimized(false) end
+        end)
+    end)
+
+    -- Drag untuk Shortcut Panel
+    local scPos = Vector2.new(18, 80)
+    connect(scHeader.InputBegan, function(input)
+        if not isPointer(input) then return end
+        local startPointer, startSc = input.Position, scPos
+        beginDrag(input, function(current)
+            local delta = current.Position - startPointer
+            local vp = viewport()
+            scPos = Vector2.new(
+                math.clamp(startSc.X + delta.X, 4, vp.X - 172),
+                math.clamp(startSc.Y + delta.Y, 4, vp.Y - 40)
+            )
+            shortcutFrame.Position = UDim2.fromOffset(scPos.X, scPos.Y)
         end)
     end)
 
     ------------------------------------------------------------------
-    -- Blur, visibilitas, minimize, destroy
+    -- Blur, visibilitas, minimize, destroy, callbacks
     ------------------------------------------------------------------
     local blur
     local blurSize = options.Blur or 0
@@ -609,7 +1089,7 @@ function ForktUI:CreateWindow(options)
             return
         end
         if not blur then blur = create("BlurEffect", {Name = "ForktUIBlur", Size = 0}, Lighting) end
-        tween(blur, EASE, {Size = window.Visible and blurSize or 0})
+        tween(blur, EASE, {Size = (window.Visible and not window.Minimized) and blurSize or 0})
     end
 
     function window:SetBlur(size)
@@ -618,24 +1098,46 @@ function ForktUI:CreateWindow(options)
     end
 
     function window:SetTitle(text)
-        title.Text = text or ""
+        titleLbl.Text = text or ""
+        miniText.Text = text or ""
     end
+
+    function window:SetAuthor(text)
+        local valid = text ~= nil and tostring(text) ~= ""
+        authorLbl.Text = valid and ("by " .. tostring(text)) or ""
+        authorLbl.Visible = valid
+        titleLbl.Position = UDim2.fromOffset(0, valid and 6 or 0)
+        titleLbl.Size = UDim2.new(0, 0, 0, valid and 18 or HEADER)
+    end
+
+    function window:OnOpen(cb) if type(cb) == "function" then table.insert(self._onOpen, cb) end end
+    function window:OnClose(cb) if type(cb) == "function" then table.insert(self._onClose, cb) end end
+    function window:OnDestroy(cb) if type(cb) == "function" then table.insert(self._onDestroy, cb) end end
 
     function window:SetVisible(state)
         state = state == true
         if self.Destroyed or self.Visible == state then return end
         self.Visible = state
         if state then
-            root.Visible = true
-            fxScale.Scale = .94
-            tween(fxScale, POP, {Scale = 1})
-            tween(shadow, EASE, {BackgroundTransparency = .55})
+            if self.Minimized then
+                miniPill.Visible = true
+                tween(miniScale, POP, {Scale = 1})
+            else
+                root.Visible = true
+                fxScale.Scale = .94
+                tween(fxScale, POP, {Scale = 1})
+            end
+            for _, cb in ipairs(self._onOpen) do fire(cb) end
         else
             tween(fxScale, EASE, {Scale = .94})
-            tween(shadow, EASE, {BackgroundTransparency = 1})
+            tween(miniScale, EASE, {Scale = .9})
             task.delay(EASE.Time, function()
-                if not self.Visible and not self.Destroyed then root.Visible = false end
+                if not self.Visible and not self.Destroyed then
+                    root.Visible = false
+                    miniPill.Visible = false
+                end
             end)
+            for _, cb in ipairs(self._onClose) do fire(cb) end
         end
         updateBlur()
     end
@@ -648,18 +1150,33 @@ function ForktUI:CreateWindow(options)
         state = state == true
         if self.Destroyed or self.Minimized == state then return end
         self.Minimized = state
-        minDash.Visible = not state
-        minBox.Visible = state
         if state then
-            tween(root, WINDOW, {Size = UDim2.fromOffset(math.min(W, 230), HEADER)})
-            task.delay(WINDOW.Time, function()
-                if self.Minimized and not self.Destroyed then body.Visible = false end
+            tween(fxScale, EASE, {Scale = .88})
+            task.delay(EASE.Time, function()
+                if self.Minimized and not self.Destroyed then
+                    root.Visible = false
+                    if self.Visible then
+                        miniPill.Position = UDim2.fromOffset(miniPos.X, miniPos.Y)
+                        miniPill.Visible = true
+                        miniScale.Scale = .85
+                        tween(miniScale, POP, {Scale = 1})
+                    end
+                end
             end)
         else
-            body.Visible = true
-            clampPos()
-            tween(root, WINDOW, {Size = UDim2.fromOffset(W, H), Position = UDim2.fromOffset(pos.X, pos.Y)})
+            tween(miniScale, FAST, {Scale = .85})
+            task.delay(FAST.Time, function()
+                if not self.Minimized and not self.Destroyed then
+                    miniPill.Visible = false
+                    if self.Visible then
+                        root.Visible = true
+                        fxScale.Scale = .92
+                        tween(fxScale, POP, {Scale = 1})
+                    end
+                end
+            end)
         end
+        updateBlur()
     end
 
     function window:Destroy(instant)
@@ -674,17 +1191,18 @@ function ForktUI:CreateWindow(options)
             if blur then blur:Destroy() end
         end
         if options.OnClose then fire(options.OnClose) end
+        for _, cb in ipairs(self._onDestroy) do fire(cb) end
         if instant then
             finish()
         else
             tween(fxScale, EASE, {Scale = .9})
-            tween(shadow, EASE, {BackgroundTransparency = 1})
+            tween(miniScale, EASE, {Scale = .85})
             if blur then tween(blur, EASE, {Size = 0}) end
             task.delay(EASE.Time, finish)
         end
     end
 
-    connect(minButton.Activated, function() window:SetMinimized(not window.Minimized) end)
+    connect(minButton.Activated, function() window:SetMinimized(true) end)
     connect(closeButton.Activated, function() window:Destroy() end)
 
     local toggleKey = options.ToggleKey
@@ -698,37 +1216,159 @@ function ForktUI:CreateWindow(options)
     connect(gui:GetPropertyChangedSignal("AbsoluteSize"), applyLayout)
 
     ------------------------------------------------------------------
-    -- Notifikasi
+    -- Redesigned Notify
     ------------------------------------------------------------------
     local toastCount = 0
+    local activeToasts = {}
     function window:Notify(config)
         if self.Destroyed then return end
         config = config or {}
         toastCount = toastCount + 1
-        local duration = config.Duration or 3.5
+        local duration = tonumber(config.Duration) or 3.5
+
+        -- Tentukan warna tipe notifikasi
+        local kind = tostring(config.Type or config.Icon or "info"):lower()
+        local accentColor = T.Info
+        local glyphText = "i"
+        if kind:find("succ") or kind:find("check") then
+            accentColor = T.Success; glyphText = "✓"
+        elseif kind:find("warn") or kind:find("alert") then
+            accentColor = T.Warning; glyphText = "!"
+        elseif kind:find("err") or kind:find("dang") or kind:find("x%-") then
+            accentColor = T.Danger; glyphText = "×"
+        end
+
+        if #activeToasts >= 5 then
+            local oldest = table.remove(activeToasts, 1)
+            if oldest and oldest.Parent then oldest:Destroy() end
+        end
+
         local slot = create("Frame", {
-            Size = UDim2.new(1, 0, 0, 58), BackgroundTransparency = 1, LayoutOrder = toastCount,
+            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            BackgroundTransparency = 1, LayoutOrder = toastCount,
         }, toasts)
+        table.insert(activeToasts, slot)
+
         local card = create("Frame", {
-            Position = UDim2.new(1, 290, 0, 0), Size = UDim2.fromScale(1, 1),
+            Position = UDim2.new(1, 320, 0, 0), Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
             BackgroundColor3 = T.Card, BorderSizePixel = 0, ClipsDescendants = true,
         }, slot)
-        corner(card, 10); stroke(card, T.Border, 1, .2)
-        local head = label(card, config.Title or "ForktUI", 13, T.Text, true)
-        head.Position = UDim2.fromOffset(14, 8); head.Size = UDim2.new(1, -28, 0, 18)
-        local text = label(card, config.Content or "", 12, T.Dim, false)
-        text.Position = UDim2.fromOffset(14, 28); text.Size = UDim2.new(1, -28, 0, 18)
-        local bar = create("Frame", {
-            Position = UDim2.new(0, 0, 1, -2), Size = UDim2.new(1, 0, 0, 2),
-            BackgroundColor3 = T.Accent, BorderSizePixel = 0,
+        corner(card, 10)
+        stroke(card, T.Border, 1, 0.25)
+
+        -- Accent bar kiri
+        create("Frame", {
+            Size = UDim2.new(0, 3, 1, 0), BackgroundColor3 = accentColor, BorderSizePixel = 0,
         }, card)
+
+        local inner = create("Frame", {
+            Position = UDim2.fromOffset(3, 0), Size = UDim2.new(1, -3, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+        }, card)
+        pad(inner, 10, 10, 10, 12)
+
+        -- Badge icon bulat
+        local badge = create("Frame", {
+            Size = UDim2.fromOffset(22, 22), BackgroundColor3 = accentColor,
+            BackgroundTransparency = 0.82, BorderSizePixel = 0,
+        }, inner)
+        corner(badge, 11)
+        stroke(badge, accentColor, 1, 0.4)
+        local glyph = label(badge, glyphText, 12, accentColor, true)
+        glyph.TextXAlignment = Enum.TextXAlignment.Center
+
+        local textCol = create("Frame", {
+            Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -56, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+        }, inner)
+        create("UIListLayout", {Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder}, textCol)
+
+        create("TextLabel", {
+            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
+            Text = tostring(config.Title or "ForktUI"), TextSize = 13, TextColor3 = T.Text,
+            TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = 1,
+        }, textCol)
+
+        if config.Content and tostring(config.Content) ~= "" then
+            create("TextLabel", {
+                Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+                BackgroundTransparency = 1, Font = Enum.Font.GothamMedium,
+                Text = tostring(config.Content), TextSize = 11.5, TextColor3 = T.Dim,
+                TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = 2,
+            }, textCol)
+        end
+
+        local closeToast = create("TextButton", {
+            AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0),
+            Size = UDim2.fromOffset(20, 20), BackgroundTransparency = 1,
+            Font = Enum.Font.GothamBold, Text = "×", TextSize = 14, TextColor3 = T.Muted,
+            AutoButtonColor = false,
+        }, inner)
+
+        local bar = create("Frame", {
+            AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 3, 1, 0),
+            Size = UDim2.new(1, -3, 0, 2), BackgroundColor3 = accentColor, BorderSizePixel = 0,
+        }, card)
+
+        local dismissed = false
+        local function dismiss()
+            if dismissed or window.Destroyed then return end
+            dismissed = true
+            tween(card, EASE, {Position = UDim2.new(1, 320, 0, 0)})
+            task.delay(EASE.Time, function()
+                for i, item in ipairs(activeToasts) do
+                    if item == slot then table.remove(activeToasts, i) break end
+                end
+                if slot.Parent then slot:Destroy() end
+            end)
+        end
+        connect(closeToast.Activated, dismiss)
+
         tween(card, POP, {Position = UDim2.new(0, 0, 0, 0)})
         tween(bar, TweenInfo.new(duration, Enum.EasingStyle.Linear), {Size = UDim2.new(0, 0, 0, 2)})
-        task.delay(duration, function()
-            if window.Destroyed then return end
-            tween(card, EASE, {Position = UDim2.new(1, 290, 0, 0)})
-            task.delay(EASE.Time, function() slot:Destroy() end)
+        task.delay(duration, dismiss)
+        return {Dismiss = dismiss}
+    end
+
+    ------------------------------------------------------------------
+    -- Shortcut Helper
+    ------------------------------------------------------------------
+    local function addExternalShortcut(id, labelText, getter, setter)
+        if window.Shortcuts[id] then return window.Shortcuts[id] end
+        local btn = create("TextButton", {
+            Size = UDim2.new(1, 0, 0, 28), BackgroundColor3 = T.Control, BorderSizePixel = 0,
+            Text = "", AutoButtonColor = false,
+        }, scList)
+        corner(btn, 6); stroke(btn, T.Border, 1, 0.35)
+        local dot = create("Frame", {
+            AnchorPoint = Vector2.new(0, .5), Position = UDim2.new(0, 8, .5, 0),
+            Size = UDim2.fromOffset(8, 8), BorderSizePixel = 0,
+            BackgroundColor3 = getter() and T.Success or T.Muted,
+        }, btn)
+        corner(dot, 4)
+        local lbl = label(btn, labelText, 11, T.Text, true)
+        lbl.Position = UDim2.fromOffset(22, 0); lbl.Size = UDim2.new(1, -28, 1, 0)
+
+        local function sync()
+            local on = getter() == true
+            tween(dot, FAST, {BackgroundColor3 = on and T.Success or T.Muted})
+            tween(btn, FAST, {BackgroundColor3 = on and T.Selected or T.Control})
+        end
+        connect(btn.Activated, function()
+            setter(not getter())
+            sync()
         end)
+        local scObj = {Button = btn, Sync = sync, Remove = function()
+            window.Shortcuts[id] = nil
+            btn:Destroy()
+            updateShortcutVisibility()
+        end}
+        window.Shortcuts[id] = scObj
+        updateShortcutVisibility()
+        sync()
+        return scObj
     end
 
     ------------------------------------------------------------------
@@ -759,7 +1399,7 @@ function ForktUI:CreateWindow(options)
 
     function window:AddTab(name, icon)
         local button = create("TextButton", {
-            Size = UDim2.new(1, 0, 0, 38), BackgroundColor3 = T.Selected, BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 36), BackgroundColor3 = T.Selected, BackgroundTransparency = 1,
             BorderSizePixel = 0, Text = "", AutoButtonColor = false, LayoutOrder = #self.Tabs + 1,
         }, sidebar)
         corner(button, 8)
@@ -770,7 +1410,7 @@ function ForktUI:CreateWindow(options)
         corner(rail, 2)
         local iconApi = buildIcon(button, icon, T.Muted)
         local caption = label(button, name, 13, T.Dim, true)
-        caption.Position = UDim2.new(0, 40, 0, 0); caption.Size = UDim2.new(1, -46, 1, 0)
+        caption.Position = UDim2.new(0, 38, 0, 0); caption.Size = UDim2.new(1, -44, 1, 0)
 
         local page = create("CanvasGroup", {
             Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, GroupTransparency = 1,
@@ -782,7 +1422,7 @@ function ForktUI:CreateWindow(options)
             ScrollingDirection = Enum.ScrollingDirection.Y,
             ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
         }, page)
-        pad(scroll, 12, 12, 12, 12)
+        pad(scroll, 12, 16, 12, 12)
         local columns = create("Frame", {
             Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
         }, scroll)
@@ -802,8 +1442,8 @@ function ForktUI:CreateWindow(options)
 
         local tab = {
             Name = name, Button = button, Rail = rail, Icon = iconApi, Caption = caption,
-            Page = page, Scroll = scroll, Left = left, Right = right,
-            SectionList = {}, SectionCount = 0, Window = window,
+            Page = page, Scroll = scroll, Columns = columns, Left = left, Right = right,
+            SectionList = {}, SectionCount = 0, Window = window, IsCustomLayout = false,
         }
         table.insert(self.Tabs, tab)
 
@@ -863,7 +1503,7 @@ function ForktUI:CreateWindow(options)
                 AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
             }, itemsClip)
             pad(items, 12, 12, 6, 8)
-            create("UIListLayout", {Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder}, items)
+            create("UIListLayout", {Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder}, items)
 
             local expanded = config.Enabled ~= false
             local function itemsHeight() return items.AbsoluteSize.Y + 1 end
@@ -897,9 +1537,16 @@ function ForktUI:CreateWindow(options)
                 }, items)
             end
 
-            -- Slider di dalam ScrollingFrame: matikan scroll saat drag agar tidak ikut tergeser (mobile)
             local function lockScroll(locked)
                 scroll.ScrollingEnabled = not locked
+            end
+
+            local function flagKey(data, kind)
+                if data.Flag and data.Flag ~= "" then return data.Flag end
+                if window.AutoSave then
+                    return tostring(tab.Name) .. "_" .. tostring(config.Title or "Sec") .. "_" .. tostring(data.Name or kind)
+                end
+                return nil
             end
 
             local sectionObject = {
@@ -916,49 +1563,104 @@ function ForktUI:CreateWindow(options)
                 local text = create("TextLabel", {
                     Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
                     Font = Enum.Font.GothamMedium, Text = data.Text or data.Name or "Label", TextSize = 12,
-                    TextColor3 = T.Dim, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+                    TextColor3 = typeof(data.Color) == "Color3" and data.Color or T.Dim,
+                    TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
                     LayoutOrder = elementOrder,
                 }, items)
-                pad(text, 2, 2, 5, 5)
-                return {Instance = text, SetText = function(_, value) text.Text = tostring(value) end}
+                pad(text, 2, 2, 4, 4)
+                return {
+                    Instance = text,
+                    SetText = function(_, value) text.Text = tostring(value) end,
+                    SetColor = function(_, col) if typeof(col) == "Color3" then text.TextColor3 = col end end,
+                }
             end
 
-            -- Toggle ---------------------------------------------------
+            -- Toggle (dengan dukungan External Shortcut) ---------------
             function sectionObject:AddToggle(data)
                 data = data or {}
                 local row = newRow(36)
                 local hit = create("TextButton", {
-                    Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false,
+                    Size = UDim2.new(1, -68, 1, 0), BackgroundTransparency = 1, Text = "", AutoButtonColor = false,
                 }, row)
                 local caption = label(row, data.Name or "Toggle", 13, T.Text, false)
-                caption.Position = UDim2.fromOffset(2, 0); caption.Size = UDim2.new(1, -56, 1, 0)
+                caption.Position = UDim2.fromOffset(2, 0); caption.Size = UDim2.new(1, -72, 1, 0)
+
+                -- Tombol Pin Shortcut kecil di sebelah kiri switch
+                local scBtn = create("TextButton", {
+                    AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, -44, .5, 0),
+                    Size = UDim2.fromOffset(20, 20), BackgroundColor3 = T.Control,
+                    BackgroundTransparency = 0.4, BorderSizePixel = 0,
+                    Font = Enum.Font.GothamBold, Text = "⚡", TextSize = 10, TextColor3 = T.Muted,
+                    AutoButtonColor = false,
+                }, row)
+                corner(scBtn, 5)
+
                 local switch = buildSwitch(row, data.Default == true, T)
                 local value = data.Default == true
+                local scId = tostring(tab.Name) .. "_" .. tostring(data.Name or elementOrder)
+                local scHandle = nil
+
                 local function set(newValue, silent)
                     newValue = newValue == true
                     if newValue == value then return end
                     value = newValue
                     switch.Set(value)
-                    if not silent then fire(data.Callback, value) end
+                    if scHandle then scHandle.Sync() end
+                    if not silent then
+                        fire(data.Callback, value)
+                        scheduleAutoSave()
+                    end
                 end
+
+                local function toggleShortcut(force)
+                    local want = (force ~= nil) and (force == true) or (scHandle == nil)
+                    if want and not scHandle then
+                        scHandle = addExternalShortcut(scId, data.Name or "Toggle", function() return value end, function(v) set(v) end)
+                        scBtn.TextColor3 = T.Accent
+                    elseif not want and scHandle then
+                        scHandle.Remove()
+                        scHandle = nil
+                        scBtn.TextColor3 = T.Muted
+                    end
+                end
+
                 connect(hit.Activated, function() set(not value) end)
-                return {Instance = row, Set = set, Get = function() return value end}
+                connect(switch.Instance.InputBegan, function(inp)
+                    if isPointer(inp) then set(not value) end
+                end)
+                connect(scBtn.Activated, function() toggleShortcut() end)
+
+                if data.Shortcut == true then toggleShortcut(true) end
+
+                local flag = flagKey(data, "Toggle")
+                if flag then
+                    window:RegisterFlag(flag, function() return value end, function(v, silent) set(v, silent) end, value)
+                end
+
+                return {
+                    Instance = row,
+                    Set = set,
+                    Get = function() return value end,
+                    SetShortcut = toggleShortcut,
+                }
             end
 
             -- Button ---------------------------------------------------
             function sectionObject:AddButton(data)
                 data = data or {}
-                local row = newRow(40)
+                local row = newRow(38)
                 local button = create("TextButton", {
                     AnchorPoint = Vector2.new(0, .5), Position = UDim2.new(0, 0, .5, 0), Size = UDim2.new(1, 0, 0, 30),
-                    BackgroundColor3 = T.Control, BorderSizePixel = 0, Text = data.Name or "Button",
+                    BackgroundColor3 = typeof(data.Color) == "Color3" and data.Color or T.Control,
+                    BorderSizePixel = 0, Text = data.Name or "Button",
                     Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = T.Text, AutoButtonColor = false,
                 }, row)
                 corner(button, 7); stroke(button, T.Border, 1, .3)
                 local press = create("UIScale", {Scale = 1}, button)
+                local baseColor = button.BackgroundColor3
                 connect(button.MouseEnter, function() tween(button, FAST, {BackgroundColor3 = T.ControlHover}) end)
                 connect(button.MouseLeave, function()
-                    tween(button, FAST, {BackgroundColor3 = T.Control})
+                    tween(button, FAST, {BackgroundColor3 = baseColor})
                     tween(press, FAST, {Scale = 1})
                 end)
                 connect(button.MouseButton1Down, function() tween(press, FAST, {Scale = .97}) end)
@@ -984,12 +1686,13 @@ function ForktUI:CreateWindow(options)
 
                 local row = newRow(50)
                 local caption = label(row, data.Name or "Slider", 13, T.Text, false)
-                caption.Position = UDim2.fromOffset(2, 2); caption.Size = UDim2.new(1, -74, 0, 22)
+                caption.Position = UDim2.fromOffset(2, 2); caption.Size = UDim2.new(1, -86, 0, 22)
                 local valueText = label(row, "", 12, T.Dim, false)
-                valueText.Position = UDim2.new(1, -72, 0, 2); valueText.Size = UDim2.fromOffset(70, 22)
+                valueText.Position = UDim2.new(1, -84, 0, 2); valueText.Size = UDim2.fromOffset(82, 22)
                 valueText.TextXAlignment = Enum.TextXAlignment.Right
+
                 local track = create("Frame", {
-                    Position = UDim2.fromOffset(7, 35), Size = UDim2.new(1, -14, 0, 6),
+                    Position = UDim2.fromOffset(9, 35), Size = UDim2.new(1, -18, 0, 6),
                     BackgroundColor3 = T.Track, BorderSizePixel = 0,
                 }, row)
                 corner(track, 3)
@@ -997,7 +1700,7 @@ function ForktUI:CreateWindow(options)
                 corner(fill, 3)
                 local knob = create("Frame", {
                     AnchorPoint = Vector2.new(.5, .5), Size = UDim2.fromOffset(14, 14),
-                    BackgroundColor3 = T.Text, BorderSizePixel = 0,
+                    BackgroundColor3 = T.Text, BorderSizePixel = 0, ZIndex = 2,
                 }, track)
                 corner(knob, 7)
                 local hit = create("TextButton", {
@@ -1007,7 +1710,7 @@ function ForktUI:CreateWindow(options)
 
                 local function percent(value)
                     if maximum == minimum then return 0 end
-                    return (value - minimum) / (maximum - minimum)
+                    return math.clamp((value - minimum) / (maximum - minimum), 0, 1)
                 end
                 local function render(info)
                     local p = percent(current)
@@ -1020,7 +1723,10 @@ function ForktUI:CreateWindow(options)
                     if value == current then return end
                     current = value
                     render(info or EASE)
-                    if not silent then fire(data.Callback, current) end
+                    if not silent then
+                        fire(data.Callback, current)
+                        scheduleAutoSave()
+                    end
                 end
                 local function fromInput(input, info)
                     local p = math.clamp((input.Position.X - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
@@ -1042,18 +1748,25 @@ function ForktUI:CreateWindow(options)
                 local p0 = percent(current)
                 fill.Size = UDim2.new(p0, 0, 1, 0)
                 knob.Position = UDim2.new(p0, 0, .5, 0)
+
+                local flag = flagKey(data, "Slider")
+                if flag then
+                    window:RegisterFlag(flag, function() return current end, function(v, silent) setValue(v, EASE, silent) end, current)
+                end
+
                 return {
                     Instance = row, Get = function() return current end,
                     Set = function(value, silent) setValue(value, EASE, silent) end,
                 }
             end
 
-            -- Range slider ---------------------------------------------
+            -- Range slider (Fixed dual-handle left & right logic) -------
             function sectionObject:AddRangeSlider(data)
                 data = data or {}
                 local minimum, maximum = data.Min or 0, data.Max or 100
                 local increment = data.Increment or 1
                 local decimals = countDecimals(increment)
+                local suffix = data.Suffix or ""
                 local function snap(raw)
                     raw = math.clamp(raw, minimum, maximum)
                     raw = minimum + math.floor((raw - minimum) / increment + .5) * increment
@@ -1065,41 +1778,44 @@ function ForktUI:CreateWindow(options)
 
                 local row = newRow(50)
                 local caption = label(row, data.Name or "Range", 13, T.Text, false)
-                caption.Position = UDim2.fromOffset(2, 2); caption.Size = UDim2.new(1, -96, 0, 22)
+                caption.Position = UDim2.fromOffset(2, 2); caption.Size = UDim2.new(1, -110, 0, 22)
                 local valueText = label(row, "", 12, T.Dim, false)
-                valueText.Position = UDim2.new(1, -94, 0, 2); valueText.Size = UDim2.fromOffset(92, 22)
+                valueText.Position = UDim2.new(1, -108, 0, 2); valueText.Size = UDim2.fromOffset(106, 22)
                 valueText.TextXAlignment = Enum.TextXAlignment.Right
+
                 local track = create("Frame", {
-                    Position = UDim2.fromOffset(7, 35), Size = UDim2.new(1, -14, 0, 6),
+                    Position = UDim2.fromOffset(9, 35), Size = UDim2.new(1, -18, 0, 6),
                     BackgroundColor3 = T.Track, BorderSizePixel = 0,
                 }, row)
                 corner(track, 3)
-                local fill = create("Frame", {BackgroundColor3 = T.Accent, BorderSizePixel = 0}, track)
+                local fill = create("Frame", {BackgroundColor3 = T.Accent, BorderSizePixel = 0, ZIndex = 1}, track)
                 corner(fill, 3)
+
                 local function makeKnob()
                     local knob = create("Frame", {
                         AnchorPoint = Vector2.new(.5, .5), Size = UDim2.fromOffset(14, 14),
-                        BackgroundColor3 = T.Text, BorderSizePixel = 0,
+                        BackgroundColor3 = T.Text, BorderSizePixel = 0, ZIndex = 2,
                     }, track)
                     corner(knob, 7)
+                    stroke(knob, T.Background, 1.5, 0)
                     return knob
                 end
                 local lowKnob, highKnob = makeKnob(), makeKnob()
                 local hit = create("TextButton", {
                     Position = UDim2.fromOffset(0, 22), Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1,
-                    Text = "", AutoButtonColor = false, ZIndex = 3,
+                    Text = "", AutoButtonColor = false, ZIndex = 4,
                 }, row)
 
                 local function percent(value)
                     if maximum == minimum then return 0 end
-                    return (value - minimum) / (maximum - minimum)
+                    return math.clamp((value - minimum) / (maximum - minimum), 0, 1)
                 end
                 local function render(info)
                     local lp, hp = percent(low), percent(high)
-                    valueText.Text = tostring(low) .. " - " .. tostring(high)
+                    valueText.Text = tostring(low) .. suffix .. " - " .. tostring(high) .. suffix
                     tween(lowKnob, info, {Position = UDim2.new(lp, 0, .5, 0)})
                     tween(highKnob, info, {Position = UDim2.new(hp, 0, .5, 0)})
-                    tween(fill, info, {Position = UDim2.new(lp, 0, 0, 0), Size = UDim2.new(hp - lp, 0, 1, 0)})
+                    tween(fill, info, {Position = UDim2.new(lp, 0, 0, 0), Size = UDim2.new(math.max(0, hp - lp), 0, 1, 0)})
                 end
                 local function setRange(newLow, newHigh, info, silent)
                     newLow, newHigh = snap(newLow), snap(newHigh)
@@ -1107,7 +1823,10 @@ function ForktUI:CreateWindow(options)
                     if newLow == low and newHigh == high then return end
                     low, high = newLow, newHigh
                     render(info or EASE)
-                    if not silent then fire(data.Callback, low, high) end
+                    if not silent then
+                        fire(data.Callback, low, high)
+                        scheduleAutoSave()
+                    end
                 end
                 local function valueFromInput(input)
                     local p = math.clamp((input.Position.X - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
@@ -1117,31 +1836,68 @@ function ForktUI:CreateWindow(options)
                 connect(hit.InputBegan, function(input)
                     if not isPointer(input) then return end
                     local raw = valueFromInput(input)
-                    local activeKnob = math.abs(raw - low) <= math.abs(raw - high) and "low" or "high"
-                    if low == high then activeKnob = raw < low and "low" or "high" end
-                    local knob = activeKnob == "low" and lowKnob or highKnob
-                    local function move(source, info)
-                        local value = valueFromInput(source)
-                        if activeKnob == "low" then setRange(math.min(value, high), high, info)
-                        else setRange(low, math.max(value, low), info) end
+                    local distLow = math.abs(raw - low)
+                    local distHigh = math.abs(raw - high)
+                    local activeKnob
+                    if low == high then
+                        activeKnob = nil -- tentukan berdasarkan arah drag pertama
+                    elseif distLow <= distHigh then
+                        activeKnob = "low"
+                    else
+                        activeKnob = "high"
                     end
+
+                    local function applyMove(source, info)
+                        local value = valueFromInput(source)
+                        if not activeKnob then
+                            if value < low then activeKnob = "low"
+                            elseif value > high then activeKnob = "high"
+                            else return end
+                            local k = activeKnob == "low" and lowKnob or highKnob
+                            k.ZIndex = 3
+                            tween(k, FAST, {Size = UDim2.fromOffset(18, 18)})
+                        end
+                        if activeKnob == "low" then
+                            setRange(math.clamp(value, minimum, high), high, info)
+                        else
+                            setRange(low, math.clamp(value, low, maximum), info)
+                        end
+                    end
+
                     lockScroll(true)
-                    tween(knob, FAST, {Size = UDim2.fromOffset(18, 18)})
-                    move(input, FAST)
-                    beginDrag(input, function(moving) move(moving, SLIDE) end, function()
+                    if activeKnob then
+                        local k = activeKnob == "low" and lowKnob or highKnob
+                        local other = activeKnob == "low" and highKnob or lowKnob
+                        k.ZIndex = 3; other.ZIndex = 2
+                        tween(k, FAST, {Size = UDim2.fromOffset(18, 18)})
+                        applyMove(input, FAST)
+                    end
+                    beginDrag(input, function(moving) applyMove(moving, SLIDE) end, function()
                         lockScroll(false)
-                        tween(knob, FAST, {Size = UDim2.fromOffset(14, 14)})
+                        tween(lowKnob, FAST, {Size = UDim2.fromOffset(14, 14)})
+                        tween(highKnob, FAST, {Size = UDim2.fromOffset(14, 14)})
                     end)
                 end)
 
-                valueText.Text = tostring(low) .. " - " .. tostring(high)
+                valueText.Text = tostring(low) .. suffix .. " - " .. tostring(high) .. suffix
                 local lp, hp = percent(low), percent(high)
                 lowKnob.Position = UDim2.new(lp, 0, .5, 0)
                 highKnob.Position = UDim2.new(hp, 0, .5, 0)
-                fill.Position = UDim2.new(lp, 0, 0, 0); fill.Size = UDim2.new(hp - lp, 0, 1, 0)
+                fill.Position = UDim2.new(lp, 0, 0, 0); fill.Size = UDim2.new(math.max(0, hp - lp), 0, 1, 0)
+
+                local flag = flagKey(data, "Range")
+                if flag then
+                    window:RegisterFlag(flag, function() return {Low = low, High = high} end, function(v, silent)
+                        if type(v) == "table" then setRange(v.Low or v[1] or low, v.High or v[2] or high, EASE, silent) end
+                    end, {Low = low, High = high})
+                end
+
                 return {
                     Instance = row, Get = function() return low, high end,
-                    Set = function(newLow, newHigh, silent) setRange(newLow, newHigh, EASE, silent) end,
+                    Set = function(newLow, newHigh, silent)
+                        if type(newLow) == "table" then newHigh = newLow.High or newLow[2]; newLow = newLow.Low or newLow[1] end
+                        setRange(newLow, newHigh, EASE, silent)
+                    end,
                 }
             end
 
@@ -1180,7 +1936,7 @@ function ForktUI:CreateWindow(options)
                 local entries = {}
                 local isOpen = false
                 local function listHeight()
-                    return math.min(#choices, MAX_VISIBLE) * OPTION_H + 8
+                    return math.max(28, math.min(#choices, MAX_VISIBLE) * OPTION_H + 8)
                 end
                 local function paint()
                     for _, entry in ipairs(entries) do
@@ -1200,7 +1956,10 @@ function ForktUI:CreateWindow(options)
                     selected = value
                     chosen.Text = value ~= nil and tostring(value) or "None"
                     paint()
-                    if not silent then fire(data.Callback, value) end
+                    if not silent then
+                        fire(data.Callback, value)
+                        scheduleAutoSave()
+                    end
                 end
                 local function build()
                     for _, entry in ipairs(entries) do entry.Button:Destroy() end
@@ -1235,6 +1994,11 @@ function ForktUI:CreateWindow(options)
                 connect(box.MouseEnter, function() tween(box, FAST, {BackgroundColor3 = T.ControlHover}) end)
                 connect(box.MouseLeave, function() tween(box, FAST, {BackgroundColor3 = T.Control}) end)
 
+                local flag = flagKey(data, "Dropdown")
+                if flag then
+                    window:RegisterFlag(flag, function() return selected end, function(v, silent) setValue(v, silent) end, selected)
+                end
+
                 return {
                     Instance = holder,
                     Get = function() return selected end,
@@ -1248,11 +2012,11 @@ function ForktUI:CreateWindow(options)
                 }
             end
 
-            -- TextBox --------------------------------------------------
-            function sectionObject:AddTextBox(data)
+            -- Input / TextBox ------------------------------------------
+            function sectionObject:AddInput(data)
                 data = data or {}
                 local row = newRow(58)
-                local caption = label(row, data.Name or "TextBox", 12, T.Dim, false)
+                local caption = label(row, data.Name or "Input", 12, T.Dim, false)
                 caption.Position = UDim2.fromOffset(2, 0); caption.Size = UDim2.new(1, -4, 0, 18)
                 local frame = create("Frame", {
                     Position = UDim2.fromOffset(0, 22), Size = UDim2.new(1, 0, 0, 32),
@@ -1264,20 +2028,268 @@ function ForktUI:CreateWindow(options)
                     Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -20, 1, 0), BackgroundTransparency = 1,
                     Font = Enum.Font.GothamMedium, TextSize = 13, TextColor3 = T.Text,
                     PlaceholderText = data.Placeholder or "", PlaceholderColor3 = T.Muted,
-                    Text = data.Default or "", ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left,
+                    Text = tostring(data.Default or ""), ClearTextOnFocus = data.ClearTextOnFocus == true,
+                    TextXAlignment = Enum.TextXAlignment.Left,
                 }, frame)
                 connect(input.Focused, function() tween(frameStroke, FAST, {Color = T.Accent}) end)
                 connect(input.FocusLost, function(enterPressed)
                     tween(frameStroke, FAST, {Color = T.Border})
-                    if enterPressed or data.CallbackOnBlur then fire(data.Callback, input.Text) end
+                    if data.Numeric then
+                        local num = tonumber(input.Text)
+                        if not num then input.Text = "" end
+                    end
+                    if enterPressed or data.CallbackOnBlur ~= false then
+                        fire(data.Callback, input.Text)
+                        scheduleAutoSave()
+                    end
                 end)
+
+                local flag = flagKey(data, "Input")
+                if flag then
+                    window:RegisterFlag(flag, function() return input.Text end, function(v, silent)
+                        input.Text = tostring(v or "")
+                        if not silent then fire(data.Callback, input.Text) end
+                    end, input.Text)
+                end
+
                 return {
-                    Instance = row, Get = function() return input.Text end,
-                    Set = function(value) input.Text = tostring(value or "") end,
+                    Instance = row,
+                    Get = function() return input.Text end,
+                    Set = function(value, silent)
+                        input.Text = tostring(value or "")
+                        if not silent then fire(data.Callback, input.Text) end
+                    end,
+                }
+            end
+            sectionObject.AddTextBox = sectionObject.AddInput
+
+            -- Keybind --------------------------------------------------
+            function sectionObject:AddKeybind(data)
+                data = data or {}
+                local currentKey = tostring(data.Default or "None")
+                local listening = false
+
+                local row = newRow(36)
+                local caption = label(row, data.Name or "Keybind", 13, T.Text, false)
+                caption.Position = UDim2.fromOffset(2, 0); caption.Size = UDim2.new(1, -96, 1, 0)
+
+                local pill = create("TextButton", {
+                    AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, 0, .5, 0),
+                    Size = UDim2.fromOffset(84, 26), BackgroundColor3 = T.Control, BorderSizePixel = 0,
+                    Font = Enum.Font.GothamBold, Text = currentKey, TextSize = 11, TextColor3 = T.Text,
+                    AutoButtonColor = false,
+                }, row)
+                corner(pill, 6)
+                local pillStroke = stroke(pill, T.Border, 1, 0.25)
+
+                local function setKey(val, silent)
+                    if typeof(val) == "EnumItem" then val = val.Name end
+                    currentKey = tostring(val or "None")
+                    pill.Text = currentKey
+                    if not silent then
+                        fire(data.Callback, currentKey)
+                        scheduleAutoSave()
+                    end
+                end
+
+                connect(pill.Activated, function()
+                    listening = true
+                    pill.Text = "..."
+                    tween(pillStroke, FAST, {Color = T.Accent})
+                end)
+
+                connect(UserInputService.InputBegan, function(inp, processed)
+                    if listening then
+                        if inp.UserInputType == Enum.UserInputType.Keyboard then
+                            listening = false
+                            tween(pillStroke, FAST, {Color = T.Border})
+                            if inp.KeyCode == Enum.KeyCode.Escape or inp.KeyCode == Enum.KeyCode.Backspace then
+                                setKey("None")
+                            else
+                                setKey(inp.KeyCode.Name)
+                            end
+                        end
+                        return
+                    end
+                    if not processed and currentKey ~= "None" and inp.UserInputType == Enum.UserInputType.Keyboard then
+                        if inp.KeyCode.Name == currentKey then
+                            fire(data.OnPress, currentKey)
+                        end
+                    end
+                end)
+
+                local flag = flagKey(data, "Keybind")
+                if flag then
+                    window:RegisterFlag(flag, function() return currentKey end, function(v, silent) setKey(v, silent) end, currentKey)
+                end
+
+                return {
+                    Instance = row,
+                    Get = function() return currentKey end,
+                    Set = setKey,
                 }
             end
 
-            -- Terapkan state awal
+            -- ColorPicker (Expandable HSV Picker) ----------------------
+            function sectionObject:AddColorPicker(data)
+                data = data or {}
+                local current = typeof(data.Default) == "Color3" and data.Default or Color3.fromRGB(255, 255, 255)
+                local h, s, v = current:ToHSV()
+                local CLOSED_H, OPEN_H = 36, 178
+                local isOpen = false
+
+                local holder = newRow(CLOSED_H)
+                holder.ClipsDescendants = true
+
+                local topRow = create("TextButton", {
+                    Size = UDim2.new(1, 0, 0, CLOSED_H), BackgroundTransparency = 1, Text = "", AutoButtonColor = false,
+                }, holder)
+                local caption = label(topRow, data.Name or "Color", 13, T.Text, false)
+                caption.Position = UDim2.fromOffset(2, 0); caption.Size = UDim2.new(1, -90, 1, 0)
+
+                local hexLbl = label(topRow, colorToHex(current), 11, T.Dim, false)
+                hexLbl.Position = UDim2.new(1, -94, 0, 0); hexLbl.Size = UDim2.fromOffset(56, CLOSED_H)
+                hexLbl.TextXAlignment = Enum.TextXAlignment.Right
+
+                local swatch = create("Frame", {
+                    AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, 0, .5, 0),
+                    Size = UDim2.fromOffset(30, 18), BackgroundColor3 = current, BorderSizePixel = 0,
+                }, topRow)
+                corner(swatch, 5); stroke(swatch, T.Border, 1, 0.2)
+
+                -- Picker Body
+                local pickerBody = create("Frame", {
+                    Position = UDim2.fromOffset(0, CLOSED_H + 2), Size = UDim2.new(1, 0, 0, OPEN_H - CLOSED_H - 4),
+                    BackgroundColor3 = T.Control, BorderSizePixel = 0,
+                }, holder)
+                corner(pickerBody, 8); stroke(pickerBody, T.Border, 1, 0.3)
+
+                -- SV Canvas
+                local svBox = create("Frame", {
+                    Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -40, 0, 96),
+                    BackgroundColor3 = Color3.fromHSV(h, 1, 1), BorderSizePixel = 0, ClipsDescendants = true,
+                }, pickerBody)
+                corner(svBox, 6)
+                local satGrad = create("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0}, svBox)
+                create("UIGradient", {
+                    Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1)}),
+                }, satGrad)
+                local valGrad = create("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 2}, svBox)
+                create("UIGradient", {
+                    Rotation = 90,
+                    Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0)}),
+                }, valGrad)
+                local svCursor = create("Frame", {
+                    AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(s, 0, 1 - v, 0),
+                    Size = UDim2.fromOffset(10, 10), BackgroundTransparency = 1, ZIndex = 3,
+                }, svBox)
+                corner(svCursor, 5); stroke(svCursor, Color3.new(1, 1, 1), 1.5, 0)
+
+                -- Hue Bar
+                local hueBar = create("Frame", {
+                    AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 8),
+                    Size = UDim2.fromOffset(18, 96), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0,
+                }, pickerBody)
+                corner(hueBar, 5)
+                create("UIGradient", {
+                    Rotation = 90,
+                    Color = ColorSequence.new({
+                        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
+                        ColorSequenceKeypoint.new(0.17, Color3.fromRGB(255, 255, 0)),
+                        ColorSequenceKeypoint.new(0.33, Color3.fromRGB(0, 255, 0)),
+                        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 255, 255)),
+                        ColorSequenceKeypoint.new(0.67, Color3.fromRGB(0, 0, 255)),
+                        ColorSequenceKeypoint.new(0.83, Color3.fromRGB(255, 0, 255)),
+                        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 0)),
+                    }),
+                }, hueBar)
+                local hueCursor = create("Frame", {
+                    AnchorPoint = Vector2.new(.5, .5), Position = UDim2.new(.5, 0, h, 0),
+                    Size = UDim2.new(1, 4, 0, 4), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0,
+                }, hueBar)
+                corner(hueCursor, 2)
+
+                -- Hex Box
+                local hexBox = create("TextBox", {
+                    Position = UDim2.fromOffset(8, 110), Size = UDim2.new(1, -16, 0, 22),
+                    BackgroundColor3 = T.Sidebar, BorderSizePixel = 0, Font = Enum.Font.GothamMedium,
+                    Text = colorToHex(current), TextSize = 11, TextColor3 = T.Text, ClearTextOnFocus = false,
+                }, pickerBody)
+                corner(hexBox, 5); stroke(hexBox, T.Border, 1, 0.35)
+
+                local function applyHSV(silent)
+                    current = Color3.fromHSV(h, s, v)
+                    svBox.BackgroundColor3 = Color3.fromHSV(h, 1, 1)
+                    svCursor.Position = UDim2.new(s, 0, 1 - v, 0)
+                    hueCursor.Position = UDim2.new(.5, 0, h, 0)
+                    swatch.BackgroundColor3 = current
+                    local hex = colorToHex(current)
+                    hexLbl.Text = hex
+                    hexBox.Text = hex
+                    if not silent then
+                        fire(data.Callback, current)
+                        scheduleAutoSave()
+                    end
+                end
+
+                local function updateSV(inp)
+                    s = math.clamp((inp.Position.X - svBox.AbsolutePosition.X) / math.max(svBox.AbsoluteSize.X, 1), 0, 1)
+                    v = 1 - math.clamp((inp.Position.Y - svBox.AbsolutePosition.Y) / math.max(svBox.AbsoluteSize.Y, 1), 0, 1)
+                    applyHSV()
+                end
+                local function updateHue(inp)
+                    h = math.clamp((inp.Position.Y - hueBar.AbsolutePosition.Y) / math.max(hueBar.AbsoluteSize.Y, 1), 0, 1)
+                    applyHSV()
+                end
+
+                connect(svBox.InputBegan, function(inp)
+                    if not isPointer(inp) then return end
+                    lockScroll(true)
+                    updateSV(inp)
+                    beginDrag(inp, updateSV, function() lockScroll(false) end)
+                end)
+                connect(hueBar.InputBegan, function(inp)
+                    if not isPointer(inp) then return end
+                    lockScroll(true)
+                    updateHue(inp)
+                    beginDrag(inp, updateHue, function() lockScroll(false) end)
+                end)
+                connect(hexBox.FocusLost, function()
+                    local parsed = hexToColor(hexBox.Text)
+                    if parsed then
+                        h, s, v = parsed:ToHSV()
+                        applyHSV()
+                    else
+                        hexBox.Text = colorToHex(current)
+                    end
+                end)
+                connect(topRow.Activated, function()
+                    isOpen = not isOpen
+                    tween(holder, DROP, {Size = UDim2.new(1, 0, 0, isOpen and OPEN_H or CLOSED_H)})
+                end)
+
+                local flag = flagKey(data, "Color")
+                if flag then
+                    window:RegisterFlag(flag, function() return current end, function(col, silent)
+                        if typeof(col) == "Color3" then
+                            h, s, v = col:ToHSV()
+                            applyHSV(silent)
+                        end
+                    end, current)
+                end
+
+                return {
+                    Instance = holder,
+                    Get = function() return current end,
+                    Set = function(col, silent)
+                        if typeof(col) == "Color3" then
+                            h, s, v = col:ToHSV()
+                            applyHSV(silent)
+                        end
+                    end,
+                }
+            end
+
             if not expanded then
                 itemsClip.Size = UDim2.new(1, 0, 0, 0)
             end
@@ -1290,11 +2302,249 @@ function ForktUI:CreateWindow(options)
     end
 
     ------------------------------------------------------------------
+    -- Built-in Dashboard / Home Tab (Horizontal Profile + Grid Cards)
+    ------------------------------------------------------------------
+    function window:AddHomeTab(config)
+        config = config or {}
+        local tab = self:AddTab(config.Title or "Home", config.Icon or "home")
+        create("UIListLayout", {Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder}, tab.Scroll)
+        tab.Columns.LayoutOrder = 2
+
+        local container = create("Frame", {
+            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            BackgroundTransparency = 1, LayoutOrder = 1,
+        }, tab.Scroll)
+        create("UIListLayout", {Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder}, container)
+
+        local execName = detectExecutor()
+        local gameName = "Roblox Experience"
+        task.spawn(function()
+            local ok, info = pcall(function() return MarketplaceService:GetProductInfo(game.PlaceId) end)
+            if ok and info and info.Name then
+                gameName = info.Name
+                if tab._bannerSub then
+                    tab._bannerSub.Text = "Hallo, " .. player.DisplayName .. "  •  " .. execName .. "  •  " .. gameName
+                end
+                if tab._gameVal then tab._gameVal.Text = gameName end
+            end
+        end)
+
+        -- 1. Horizontal User Profile Card
+        local banner = create("Frame", {
+            Size = UDim2.new(1, 0, 0, 74), BackgroundColor3 = T.Card, BorderSizePixel = 0, LayoutOrder = 1,
+        }, container)
+        corner(banner, 10); stroke(banner, T.Border, 1, 0.25)
+
+        local avatar = create("ImageLabel", {
+            AnchorPoint = Vector2.new(0, .5), Position = UDim2.new(0, 14, .5, 0),
+            Size = UDim2.fromOffset(48, 48), BackgroundColor3 = T.Control, BorderSizePixel = 0,
+        }, banner)
+        corner(avatar, 24); stroke(avatar, T.Accent, 1.5, 0.4)
+        task.spawn(function()
+            local ok, url = pcall(function()
+                return Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+            end)
+            if ok and url and avatar.Parent then avatar.Image = url end
+        end)
+
+        local bannerTitle = label(banner, "Hallo, " .. player.DisplayName, 16, T.Text, true)
+        bannerTitle.Position = UDim2.fromOffset(74, 14); bannerTitle.Size = UDim2.new(1, -86, 0, 22)
+
+        local bannerSub = label(banner, "Hallo, " .. player.DisplayName .. "  •  " .. execName .. "  •  " .. gameName, 12, T.Dim, false)
+        bannerSub.Position = UDim2.fromOffset(74, 38); bannerSub.Size = UDim2.new(1, -86, 0, 18)
+        tab._bannerSub = bannerSub
+
+        -- 2. Grid Layout Cards (Discord, FPS, Ping, Executor, Game, Region)
+        local grid = create("Frame", {
+            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            BackgroundTransparency = 1, LayoutOrder = 2,
+        }, container)
+        local gridLayout = create("UIGridLayout", {
+            CellPadding = UDim2.fromOffset(10, 10),
+            CellSize = UDim2.new(0.5, -5, 0, 74),
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        }, grid)
+
+        local cardOrder = 0
+        local function makeCard(titleTxt, initialVal, subTxt, accentCol, onClick)
+            cardOrder = cardOrder + 1
+            local card = create("TextButton", {
+                BackgroundColor3 = T.Card, BorderSizePixel = 0, Text = "",
+                AutoButtonColor = false, LayoutOrder = cardOrder,
+            }, grid)
+            corner(card, 10); stroke(card, T.Border, 1, 0.3)
+            local topBar = create("Frame", {
+                Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = accentCol or T.Accent,
+                BackgroundTransparency = 0.35, BorderSizePixel = 0,
+            }, card)
+            corner(topBar, 2)
+
+            local tLbl = label(card, titleTxt, 11, T.Dim, true)
+            tLbl.Position = UDim2.fromOffset(12, 8); tLbl.Size = UDim2.new(1, -24, 0, 16)
+            local vLbl = label(card, initialVal, 15, T.Text, true)
+            vLbl.Position = UDim2.fromOffset(12, 26); vLbl.Size = UDim2.new(1, -24, 0, 22)
+            local sLbl = label(card, subTxt or "", 10.5, T.Muted, false)
+            sLbl.Position = UDim2.fromOffset(12, 49); sLbl.Size = UDim2.new(1, -24, 0, 16)
+
+            if onClick then
+                connect(card.MouseEnter, function() tween(card, FAST, {BackgroundColor3 = T.Control}) end)
+                connect(card.MouseLeave, function() tween(card, FAST, {BackgroundColor3 = T.Card}) end)
+                connect(card.Activated, onClick)
+            end
+            return vLbl, sLbl
+        end
+
+        -- Card 1: Discord Server (Realtime Member Count)
+        local inviteLink = tostring(config.DiscordInvite or "https://discord.gg/wCVUTHgsQV")
+        local inviteCode = inviteLink:match("discord%.gg/([%w%-]+)") or inviteLink:match("invite/([%w%-]+)") or inviteLink
+        local dcVal, dcSub = makeCard("Discord Server", "Loading...", "Tap to copy invite", Color3.fromRGB(88, 101, 242), function()
+            if type(setclipboard) == "function" then
+                pcall(setclipboard, inviteLink)
+                window:Notify({Title = "Discord", Content = "Invite link disalin: " .. inviteLink, Type = "success"})
+            end
+        end)
+
+        -- Card 2: FPS Realtime
+        local fpsVal, fpsSub = makeCard("FPS Realtime", "-- FPS", "Render frame rate", T.Success)
+        -- Card 3: Ping Realtime
+        local pingVal, pingSub = makeCard("Ping Realtime", "-- ms", "Network latency", T.Info)
+        -- Card 4: Executor
+        local _, _ = makeCard("Executor", execName, "Active environment", T.Accent)
+        -- Card 5: Game
+        local gameVal, _ = makeCard("Game", gameName, "PlaceId: " .. tostring(game.PlaceId), T.Warning)
+        tab._gameVal = gameVal
+        -- Card 6: Server Region
+        local regionVal, regionSub = makeCard("Server Region", "Detecting...", "JobId: " .. tostring(game.JobId):sub(1, 8), T.Dim)
+
+        -- Fetch Discord Realtime Members
+        task.spawn(function()
+            local function fetchDiscord()
+                local ok, res = pcall(function()
+                    return game:HttpGet("https://discord.com/api/v9/invites/" .. inviteCode .. "?with_counts=true")
+                end)
+                if ok and res then
+                    local okJ, data = pcall(function() return HttpService:JSONDecode(res) end)
+                    if okJ and type(data) == "table" then
+                        local members = data.approximate_member_count or 0
+                        local online = data.approximate_presence_count or 0
+                        local guildName = (data.guild and data.guild.name) or "Discord"
+                        dcVal.Text = tostring(members) .. " Members"
+                        dcSub.Text = guildName .. " • " .. tostring(online) .. " Online"
+                        return
+                    end
+                end
+                dcVal.Text = "Invite Ready"
+                dcSub.Text = inviteCode
+            end
+            fetchDiscord()
+            while not window.Destroyed do
+                task.wait(30)
+                if not window.Destroyed then fetchDiscord() end
+            end
+        end)
+
+        -- Detect Server Region
+        task.spawn(function()
+            local region = "Unknown"
+            pcall(function()
+                local country = LocalizationService:GetCountryRegionForPlayerAsync(player)
+                if country and country ~= "" then region = country end
+            end)
+            regionVal.Text = region
+            regionSub.Text = "Players: " .. tostring(#Players:GetPlayers()) .. "/" .. tostring(Players.MaxPlayers)
+        end)
+
+        -- Realtime FPS & Ping loop
+        local frames = 0
+        local lastTick = os.clock()
+        connect(RunService.RenderStepped, function()
+            if window.Destroyed then return end
+            frames = frames + 1
+            local now = os.clock()
+            if now - lastTick >= 0.5 then
+                local fps = math.floor(frames / (now - lastTick) + 0.5)
+                frames = 0
+                lastTick = now
+                fpsVal.Text = tostring(fps) .. " FPS"
+                fpsSub.Text = fps >= 50 and "Smooth" or (fps >= 30 and "Moderate" or "Low FPS")
+
+                local ping = 0
+                pcall(function()
+                    ping = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue() + 0.5)
+                end)
+                pingVal.Text = tostring(ping) .. " ms"
+                pingSub.Text = ping <= 80 and "Excellent" or (ping <= 160 and "Good" or "High Latency")
+            end
+        end)
+
+        -- Responsive grid columns
+        connect(grid:GetPropertyChangedSignal("AbsoluteSize"), function()
+            local w = grid.AbsoluteSize.X
+            local cols = w >= 480 and 3 or (w >= 260 and 2 or 1)
+            gridLayout.CellSize = UDim2.new(1 / cols, -math.floor(10 * (cols - 1) / cols), 0, 74)
+        end)
+
+        return tab
+    end
+
+    ------------------------------------------------------------------
+    -- Built-in Config Manager Section Helper
+    ------------------------------------------------------------------
+    function window:AddConfigSection(tab, column)
+        local sec = tab:AddSection({
+            Column = column or "Right",
+            Title = "Config Manager",
+            Description = "Create, select, load & auto-save",
+        })
+        local configName = ""
+        local selectedConfig = nil
+
+        sec:AddInput({
+            Name = "Config Name",
+            Placeholder = "e.g. Legit, Rage...",
+            Callback = function(txt) configName = txt end,
+        })
+
+        local dropdown = sec:AddDropdown({
+            Name = "Saved Configs",
+            Options = window:GetConfigs(),
+            Callback = function(val) selectedConfig = val end,
+        })
+
+        local function refresh()
+            local list = window:GetConfigs()
+            dropdown.SetOptions(list, list[1])
+            selectedConfig = list[1]
+        end
+
+        sec:AddButton({Name = "Create / Save Config", Callback = function()
+            local target = (configName ~= "" and configName) or selectedConfig or "default"
+            if window:SaveConfig(target) then refresh() end
+        end})
+        sec:AddButton({Name = "Load Selected Config", Callback = function()
+            if selectedConfig then window:LoadConfig(selectedConfig)
+            else window:Notify({Title = "Config", Content = "Pilih config terlebih dahulu.", Type = "warning"}) end
+        end})
+        sec:AddButton({Name = "Delete Selected Config", Callback = function()
+            if selectedConfig and window:DeleteConfig(selectedConfig) then refresh() end
+        end})
+        sec:AddButton({Name = "Refresh Config List", Callback = refresh})
+        sec:AddToggle({
+            Name = "Auto-Save on Change",
+            Default = window.AutoSave,
+            Callback = function(v)
+                window.AutoSave = v
+                if v then window:SaveConfig(autoSaveFile, true) end
+            end,
+        })
+        return sec
+    end
+
+    ------------------------------------------------------------------
     -- Mulai
     ------------------------------------------------------------------
     applyLayout()
     tween(fxScale, POP, {Scale = 1})
-    tween(shadow, POP, {BackgroundTransparency = .55})
     updateBlur()
 
     return window
