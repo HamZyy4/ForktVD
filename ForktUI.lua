@@ -497,7 +497,13 @@ function ForktUI:CreateWindow(options)
         for flag, entry in pairs(window.Registered) do
             local ok, val = pcall(entry.Get)
             if ok and val ~= nil then
-                data[flag] = encodeValue(val)
+                if tostring(flag):sub(1, 5) == "__sc_" then
+                    if val == true then
+                        data[flag] = true
+                    end
+                else
+                    data[flag] = encodeValue(val)
+                end
             end
         end
         return data
@@ -505,6 +511,14 @@ function ForktUI:CreateWindow(options)
 
     local function applyConfigData(data, silent)
         if type(data) ~= "table" then return end
+        for flag, entry in pairs(window.Registered) do
+            if tostring(flag):sub(1, 5) == "__sc_" and data[flag] == nil then
+                window.Flags[flag] = false
+                if entry and entry.Set then
+                    pcall(entry.Set, false, silent)
+                end
+            end
+        end
         for flag, raw in pairs(data) do
             local decoded = decodeValue(raw)
             window.Flags[flag] = decoded
@@ -550,12 +564,15 @@ function ForktUI:CreateWindow(options)
     function window:RegisterFlag(flag, getter, setter, defaultVal)
         if not flag or flag == "" then return end
         self.Registered[flag] = {Get = getter, Set = setter}
+        local isShortcutFlag = tostring(flag):sub(1, 5) == "__sc_"
         if self.AutoSave and autoSaveCache[flag] ~= nil then
             local saved = decodeValue(autoSaveCache[flag])
             self.Flags[flag] = saved
-            task.defer(function()
-                pcall(setter, saved, false)
-            end)
+            if not isShortcutFlag or saved == true then
+                task.defer(function()
+                    pcall(setter, saved, false)
+                end)
+            end
         elseif defaultVal ~= nil then
             self.Flags[flag] = defaultVal
         end
@@ -1651,6 +1668,24 @@ function ForktUI:CreateWindow(options)
                 }, row)
                 corner(scBtn, 5)
 
+                local scStroke = stroke(scBtn, T.Border, 1, 0.7)
+
+                local function updateScVisual(pinned)
+                    if pinned then
+                        scBtn.TextColor3 = T.Accent
+                        scBtn.BackgroundColor3 = T.Accent
+                        scBtn.BackgroundTransparency = 0.82
+                        scStroke.Color = T.Accent
+                        scStroke.Transparency = 0.35
+                    else
+                        scBtn.TextColor3 = T.Muted
+                        scBtn.BackgroundColor3 = T.Control
+                        scBtn.BackgroundTransparency = 0.4
+                        scStroke.Color = T.Border
+                        scStroke.Transparency = 0.7
+                    end
+                end
+
                 local switch = buildSwitch(row, data.Default == true, T)
                 local value = data.Default == true
                 local scId = tostring(tab.Name) .. "_" .. tostring(data.Name or elementOrder)
@@ -1672,12 +1707,12 @@ function ForktUI:CreateWindow(options)
                     local want = (force ~= nil) and (force == true) or (scHandle == nil)
                     if want and not scHandle then
                         scHandle = addExternalShortcut(scId, data.Name or "Toggle", function() return value end, function(v) set(v) end)
-                        scBtn.TextColor3 = T.Accent
+                        updateScVisual(true)
                         if not silent then scheduleAutoSave() end
                     elseif not want and scHandle then
                         scHandle.Remove()
                         scHandle = nil
-                        scBtn.TextColor3 = T.Muted
+                        updateScVisual(false)
                         if not silent then scheduleAutoSave() end
                     end
                 end
