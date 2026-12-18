@@ -275,10 +275,17 @@ local function buildIcon(parent, kind, color)
         }, holder)
         parts[1] = {image, "ImageColor3"}
     elseif kind == "home" or kind == "house" then
-        local roof = box(3, 5, 12, 2, 1); roof.Rotation = 0
-        box(5, 3, 8, 2, 1)
-        local body = create("Frame", {Position = UDim2.fromOffset(4, 7), Size = UDim2.fromOffset(10, 8)}, holder)
-        corner(body, 2); outlined(body, 1.8)
+        local rL = create("Frame", {
+            AnchorPoint = Vector2.new(1, .5), Position = UDim2.fromOffset(9.5, 4.5),
+            Size = UDim2.fromOffset(9, 2), Rotation = -38,
+        }, holder); solid(rL); corner(rL, 1)
+        local rR = create("Frame", {
+            AnchorPoint = Vector2.new(0, .5), Position = UDim2.fromOffset(8.5, 4.5),
+            Size = UDim2.fromOffset(9, 2), Rotation = 38,
+        }, holder); solid(rR); corner(rR, 1)
+        local houseBody = create("Frame", {Position = UDim2.fromOffset(4, 7), Size = UDim2.fromOffset(10, 9)}, holder)
+        corner(houseBody, 2); outlined(houseBody, 1.8)
+        box(8, 12, 2, 4, 1)
     elseif kind == "grid" or kind == "layout-dashboard" then
         box(1, 1, 7, 7, 2); box(10, 1, 7, 7, 2); box(1, 10, 7, 7, 2); box(10, 10, 7, 7, 2)
     elseif kind == "eye" then
@@ -314,9 +321,18 @@ local function buildIcon(parent, kind, color)
         corner(head, 3); outlined(head, 1.8)
         local torso = create("Frame", {Position = UDim2.fromOffset(3, 10), Size = UDim2.fromOffset(12, 6)}, holder)
         corner(torso, 4); outlined(torso, 1.8)
-    elseif kind == "swords" or kind == "crosshair" then
+    elseif kind == "crosshair" then
+        local ring = create("Frame", {Position = UDim2.fromOffset(4, 4), Size = UDim2.fromOffset(10, 10)}, holder)
+        corner(ring, 5); outlined(ring, 1.6)
+        box(8, 1, 2, 4, 1); box(8, 13, 2, 4, 1)
+        box(1, 8, 4, 2, 1); box(13, 8, 4, 2, 1)
+    elseif kind == "swords" then
         local b1 = box(2, 8, 14, 2, 1); b1.Rotation = 45
         local b2 = box(2, 8, 14, 2, 1); b2.Rotation = -45
+    elseif kind == "shield" then
+        local sh = create("Frame", {Position = UDim2.fromOffset(3, 2), Size = UDim2.fromOffset(12, 13)}, holder)
+        corner(sh, 4); outlined(sh, 1.8)
+        box(8, 5, 2, 6, 1)
     else
         box(5, 5, 8, 8, 3)
     end
@@ -684,14 +700,26 @@ function ForktUI:CreateWindow(options)
         Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.Background, BorderSizePixel = 0,
         ClipsDescendants = true, Active = true, ZIndex = 1,
     }, fx)
-    corner(shell, 12)
-    stroke(shell, T.Border, 1.2, 0.15)
+    corner(shell, 14)
 
-    -- Header
+    -- Border overlay di atas semua child supaya corner selalu tajam dan rapi
+    local shellBorder = create("Frame", {
+        Name = "ShellBorder", Size = UDim2.fromScale(1, 1),
+        BackgroundTransparency = 1, Active = false, ZIndex = 12,
+    }, fx)
+    corner(shellBorder, 14)
+    stroke(shellBorder, T.Border, 1.3, 0.08)
+
+    -- Header (corner atas 14px, bawah rata)
     local header = create("TextButton", {
         Size = UDim2.new(1, 0, 0, HEADER), BackgroundColor3 = T.Sidebar,
-        BorderSizePixel = 0, Text = "", AutoButtonColor = false,
+        BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 3,
     }, shell)
+    corner(header, 14)
+    create("Frame", {
+        AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1),
+        Size = UDim2.new(1, 0, 0, 14), BackgroundColor3 = T.Sidebar, BorderSizePixel = 0, ZIndex = 0,
+    }, header)
     create("UIGradient", {
         Rotation = 90,
         Color = ColorSequence.new({
@@ -703,11 +731,12 @@ function ForktUI:CreateWindow(options)
     local logo = buildLogo(header, T.Text, options.Icon)
     logo.AnchorPoint = Vector2.new(0, .5)
     logo.Position = UDim2.new(0, 14, .5, 0)
+    logo.ZIndex = 2
 
     -- Container Title + Author + Tags di Header
     local headerLeft = create("Frame", {
-        Position = UDim2.new(0, 44, 0, 0), Size = UDim2.new(1, -126, 1, 0),
-        BackgroundTransparency = 1, ClipsDescendants = true,
+        Position = UDim2.new(0, 44, 0, 0), Size = UDim2.new(1, -130, 1, 0),
+        BackgroundTransparency = 1, ClipsDescendants = true, ZIndex = 2,
     }, header)
     create("UIListLayout", {
         FillDirection = Enum.FillDirection.Horizontal,
@@ -786,14 +815,14 @@ function ForktUI:CreateWindow(options)
 
     create("Frame", {
         AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 1),
-        BackgroundColor3 = T.Divider, BorderSizePixel = 0,
+        BackgroundColor3 = T.Divider, BorderSizePixel = 0, ZIndex = 2,
     }, header)
 
     local function headerButton(xOffset)
         local button = create("TextButton", {
             AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, xOffset, .5, 0),
             Size = UDim2.fromOffset(28, 28), BackgroundColor3 = T.ControlHover,
-            BackgroundTransparency = 1, Text = "", AutoButtonColor = false,
+            BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 2,
         }, header)
         corner(button, 7)
         connect(button.MouseEnter, function() tween(button, FAST, {BackgroundTransparency = .2}) end)
@@ -856,13 +885,21 @@ function ForktUI:CreateWindow(options)
     }, shell)
 
     local sidebarHolder = create("Frame", {
-        Size = UDim2.new(0, sidebarW, 1, 0), BackgroundColor3 = T.Sidebar, BorderSizePixel = 0,
+        Size = UDim2.new(0, sidebarW, 1, 0), BackgroundColor3 = T.Sidebar, BorderSizePixel = 0, ZIndex = 1,
     }, body)
+    corner(sidebarHolder, 14)
+    create("Frame", {
+        Size = UDim2.new(1, 0, 0, 14), BackgroundColor3 = T.Sidebar, BorderSizePixel = 0, ZIndex = 0,
+    }, sidebarHolder)
+    create("Frame", {
+        AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(1, 1),
+        Size = UDim2.fromOffset(14, 14), BackgroundColor3 = T.Sidebar, BorderSizePixel = 0, ZIndex = 0,
+    }, sidebarHolder)
 
     local showProfile = options.ShowProfile ~= false
     local profileH = showProfile and 54 or 0
     local sideProfile = create("Frame", {
-        Size = UDim2.new(1, 0, 0, profileH), BackgroundTransparency = 1, Visible = showProfile,
+        Size = UDim2.new(1, 0, 0, profileH), BackgroundTransparency = 1, Visible = showProfile, ZIndex = 2,
     }, sidebarHolder)
     if showProfile then
         local profInner = create("Frame", {
@@ -896,7 +933,7 @@ function ForktUI:CreateWindow(options)
 
     local sidebar = create("ScrollingFrame", {
         Position = UDim2.fromOffset(0, profileH), Size = UDim2.new(1, 0, 1, -profileH),
-        BackgroundTransparency = 1, BorderSizePixel = 0,
+        BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 2,
         ScrollBarThickness = 0, AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(),
         ScrollingDirection = Enum.ScrollingDirection.Y,
     }, sidebarHolder)
@@ -973,8 +1010,8 @@ function ForktUI:CreateWindow(options)
         end
         if tab.IsCustomLayout then return end
         tab.Right.Visible = twoCol
-        tab.Left.Size = twoCol and UDim2.new(.5, -7, 0, 0) or UDim2.new(1, 0, 0, 0)
-        tab.Right.Size = UDim2.new(.5, -7, 0, 0)
+        tab.Left.Size = twoCol and UDim2.new(.5, -6, 0, 0) or UDim2.new(1, 0, 0, 0)
+        tab.Right.Size = UDim2.new(.5, -6, 0, 0)
         for _, entry in ipairs(tab.SectionList) do
             entry.Frame.Parent = (twoCol and entry.Preferred == "Right") and tab.Right or tab.Left
         end
@@ -1432,10 +1469,17 @@ function ForktUI:CreateWindow(options)
             ScrollingDirection = Enum.ScrollingDirection.Y,
             ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
         }, page)
-        pad(scroll, 12, 12, 12, 12)
-        local columns = create("Frame", {
-            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+        local contentWrap = create("Frame", {
+            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            BackgroundTransparency = 1,
         }, scroll)
+        pad(contentWrap, 12, 14, 12, 14)
+        create("UIListLayout", {Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder}, contentWrap)
+
+        local columns = create("Frame", {
+            Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            BackgroundTransparency = 1, LayoutOrder = 2,
+        }, contentWrap)
         create("UIListLayout", {
             FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 12),
             SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Top,
@@ -1445,6 +1489,7 @@ function ForktUI:CreateWindow(options)
                 Size = UDim2.new(.5, -6, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
                 BackgroundTransparency = 1, LayoutOrder = order,
             }, columns)
+            pad(column, 1, 1, 1, 1)
             create("UIListLayout", {Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder}, column)
             return column
         end
@@ -1452,7 +1497,7 @@ function ForktUI:CreateWindow(options)
 
         local tab = {
             Name = name, Button = button, Rail = rail, Icon = iconApi, Caption = caption,
-            Page = page, Scroll = scroll, Columns = columns, Left = left, Right = right,
+            Page = page, Scroll = scroll, Content = contentWrap, Columns = columns, Left = left, Right = right,
             SectionList = {}, SectionCount = 0, Window = window, IsCustomLayout = false,
         }
         table.insert(self.Tabs, tab)
@@ -2321,13 +2366,13 @@ function ForktUI:CreateWindow(options)
     function window:AddHomeTab(config)
         config = config or {}
         local tab = self:AddTab(config.Title or "Home", config.Icon or "home")
-        create("UIListLayout", {Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder}, tab.Scroll)
         tab.Columns.LayoutOrder = 2
 
         local container = create("Frame", {
             Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
             BackgroundTransparency = 1, LayoutOrder = 1,
-        }, tab.Scroll)
+        }, tab.Content)
+        pad(container, 1, 1, 1, 0)
         create("UIListLayout", {Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder}, container)
 
         local execName = detectExecutor()
