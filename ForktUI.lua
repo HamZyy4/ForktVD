@@ -335,6 +335,7 @@ local function buildIcon(parent, kind, color)
 end
 
 local function buildLogo(parent, color, customIcon)
+    customIcon = customIcon or "rbxassetid://135798618987538"
     if type(customIcon) == "string" and (customIcon:sub(1, 5) == "rbxas" or customIcon:sub(1, 4) == "http") then
         local img = create("ImageLabel", {
             Size = UDim2.fromOffset(22, 22), BackgroundTransparency = 1,
@@ -1257,16 +1258,18 @@ function ForktUI:CreateWindow(options)
         corner(card, 10)
         stroke(card, T.Border, 1, 0.25)
 
-        -- Accent bar kiri
-        create("Frame", {
-            Size = UDim2.new(0, 3, 1, 0), BackgroundColor3 = accentColor, BorderSizePixel = 0,
+        -- Accent bar kiri (inset agar rapi dengan corner)
+        local accentBar = create("Frame", {
+            Position = UDim2.fromOffset(7, 10), Size = UDim2.new(0, 3, 1, -20),
+            BackgroundColor3 = accentColor, BorderSizePixel = 0,
         }, card)
+        corner(accentBar, 2)
 
         local inner = create("Frame", {
-            Position = UDim2.fromOffset(3, 0), Size = UDim2.new(1, -3, 0, 0),
+            Position = UDim2.fromOffset(12, 0), Size = UDim2.new(1, -12, 0, 0),
             AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
         }, card)
-        pad(inner, 10, 10, 10, 12)
+        pad(inner, 8, 10, 10, 14)
 
         -- Badge icon bulat
         local badge = create("Frame", {
@@ -1279,7 +1282,7 @@ function ForktUI:CreateWindow(options)
         glyph.TextXAlignment = Enum.TextXAlignment.Center
 
         local textCol = create("Frame", {
-            Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -56, 0, 0),
+            Position = UDim2.fromOffset(30, 0), Size = UDim2.new(1, -54, 0, 0),
             AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
         }, inner)
         create("UIListLayout", {Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder}, textCol)
@@ -1307,10 +1310,15 @@ function ForktUI:CreateWindow(options)
             AutoButtonColor = false,
         }, inner)
 
-        local bar = create("Frame", {
-            AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 3, 1, 0),
-            Size = UDim2.new(1, -3, 0, 2), BackgroundColor3 = accentColor, BorderSizePixel = 0,
+        local barTrack = create("Frame", {
+            AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 10, 1, -5),
+            Size = UDim2.new(1, -20, 0, 2), BackgroundColor3 = T.Track, BorderSizePixel = 0,
         }, card)
+        corner(barTrack, 1)
+        local bar = create("Frame", {
+            Size = UDim2.fromScale(1, 1), BackgroundColor3 = accentColor, BorderSizePixel = 0,
+        }, barTrack)
+        corner(bar, 1)
 
         local dismissed = false
         local function dismiss()
@@ -1327,7 +1335,7 @@ function ForktUI:CreateWindow(options)
         connect(closeToast.Activated, dismiss)
 
         tween(card, POP, {Position = UDim2.new(0, 0, 0, 0)})
-        tween(bar, TweenInfo.new(duration, Enum.EasingStyle.Linear), {Size = UDim2.new(0, 0, 0, 2)})
+        tween(bar, TweenInfo.new(duration, Enum.EasingStyle.Linear), {Size = UDim2.new(0, 0, 1, 0)})
         task.delay(duration, dismiss)
         return {Dismiss = dismiss}
     end
@@ -1418,11 +1426,12 @@ function ForktUI:CreateWindow(options)
         local scroll = create("ScrollingFrame", {
             Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0,
             ScrollBarThickness = 3, ScrollBarImageColor3 = T.Muted, ScrollBarImageTransparency = .2,
+            VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar,
             AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(),
             ScrollingDirection = Enum.ScrollingDirection.Y,
             ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
         }, page)
-        pad(scroll, 12, 16, 12, 12)
+        pad(scroll, 12, 12, 12, 12)
         local columns = create("Frame", {
             Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
         }, scroll)
@@ -1572,6 +1581,7 @@ function ForktUI:CreateWindow(options)
                     Instance = text,
                     SetText = function(_, value) text.Text = tostring(value) end,
                     SetColor = function(_, col) if typeof(col) == "Color3" then text.TextColor3 = col end end,
+                    Destroy = function() if text and text.Parent then text:Destroy() end end,
                 }
             end
 
@@ -2370,14 +2380,15 @@ function ForktUI:CreateWindow(options)
             cardOrder = cardOrder + 1
             local card = create("TextButton", {
                 BackgroundColor3 = T.Card, BorderSizePixel = 0, Text = "",
-                AutoButtonColor = false, LayoutOrder = cardOrder,
+                AutoButtonColor = false, ClipsDescendants = true, LayoutOrder = cardOrder,
             }, grid)
             corner(card, 10); stroke(card, T.Border, 1, 0.3)
             local topBar = create("Frame", {
-                Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = accentCol or T.Accent,
-                BackgroundTransparency = 0.35, BorderSizePixel = 0,
+                Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -20, 0, 2),
+                BackgroundColor3 = accentCol or T.Accent,
+                BackgroundTransparency = 0.25, BorderSizePixel = 0,
             }, card)
-            corner(topBar, 2)
+            corner(topBar, 1)
 
             local tLbl = label(card, titleTxt, 11, T.Dim, true)
             tLbl.Position = UDim2.fromOffset(12, 8); tLbl.Size = UDim2.new(1, -24, 0, 16)
@@ -2487,6 +2498,26 @@ function ForktUI:CreateWindow(options)
         return tab
     end
 
+    function window:ExportConfig()
+        return HttpService:JSONEncode(collectConfigData())
+    end
+
+    function window:ImportConfig(jsonStr, quiet)
+        if type(jsonStr) ~= "string" or jsonStr:gsub("%s+", "") == "" then
+            if not quiet then window:Notify({Title = "Config", Content = "JSON config kosong.", Type = "warning"}) end
+            return false
+        end
+        local ok, decoded = pcall(function() return HttpService:JSONDecode(jsonStr) end)
+        if not ok or type(decoded) ~= "table" then
+            if not quiet then window:Notify({Title = "Config Error", Content = "Format JSON tidak valid.", Type = "error"}) end
+            return false
+        end
+        applyConfigData(decoded, false)
+        if window.AutoSave then scheduleAutoSave() end
+        if not quiet then window:Notify({Title = "Config Imported", Content = "Flag config berhasil diterapkan.", Type = "success"}) end
+        return true
+    end
+
     ------------------------------------------------------------------
     -- Built-in Config Manager Section Helper
     ------------------------------------------------------------------
@@ -2494,10 +2525,11 @@ function ForktUI:CreateWindow(options)
         local sec = tab:AddSection({
             Column = column or "Right",
             Title = "Config Manager",
-            Description = "Create, select, load & auto-save",
+            Description = "Create, select, load, copy/paste & auto-save",
         })
         local configName = ""
         local selectedConfig = nil
+        local pastedJson = ""
 
         sec:AddInput({
             Name = "Config Name",
@@ -2529,6 +2561,35 @@ function ForktUI:CreateWindow(options)
             if selectedConfig and window:DeleteConfig(selectedConfig) then refresh() end
         end})
         sec:AddButton({Name = "Refresh Config List", Callback = refresh})
+
+        sec:AddButton({Name = "Copy Flag Config (JSON)", Callback = function()
+            local json = window:ExportConfig()
+            if type(setclipboard) == "function" then
+                pcall(setclipboard, json)
+                window:Notify({Title = "Config Copied", Content = "Flag config JSON disalin ke clipboard.", Type = "success"})
+            else
+                window:Notify({Title = "Config", Content = "Executor tidak mendukung setclipboard.", Type = "warning"})
+            end
+        end})
+
+        local pasteInput = sec:AddInput({
+            Name = "Paste Flag Config (JSON)",
+            Placeholder = "Tempel JSON config di sini...",
+            Callback = function(txt) pastedJson = txt end,
+        })
+
+        sec:AddButton({Name = "Import Pasted Config", Callback = function()
+            local raw = pastedJson
+            if (raw == "" or raw == nil) and type(getclipboard) == "function" then
+                local ok, clip = pcall(getclipboard)
+                if ok and type(clip) == "string" then
+                    raw = clip
+                    pasteInput.Set(raw, true)
+                end
+            end
+            window:ImportConfig(raw)
+        end})
+
         sec:AddToggle({
             Name = "Auto-Save on Change",
             Default = window.AutoSave,
