@@ -1,5 +1,5 @@
 --[[
-    ForktUI  v3.2.0
+    ForktUI  v3.3.0
     Roblox Luau UI Library  |  Credit: ForktHubX (@sukitovone)
 
     Opsi CreateWindow:
@@ -36,7 +36,7 @@ if type(env.ForktUI) == "table" and type(env.ForktUI.Destroy) == "function" then
     pcall(function() env.ForktUI:Destroy() end)
 end
 
-local ForktUI = {Version = "3.2.0", Windows = {}}
+local ForktUI = {Version = "3.3.0", Windows = {}}
 ForktUI.__index = ForktUI
 
 ----------------------------------------------------------------------
@@ -329,10 +329,47 @@ local function buildIcon(parent, kind, color)
     elseif kind == "swords" then
         local b1 = box(2, 8, 14, 2, 1); b1.Rotation = 45
         local b2 = box(2, 8, 14, 2, 1); b2.Rotation = -45
-    elseif kind == "shield" then
+    elseif kind == "shield" or kind == "shield-check" then
         local sh = create("Frame", {Position = UDim2.fromOffset(3, 2), Size = UDim2.fromOffset(12, 13)}, holder)
         corner(sh, 4); outlined(sh, 1.8)
-        box(8, 5, 2, 6, 1)
+        if kind == "shield-check" then
+            local checkA = box(6, 9, 4, 1.6, 1); checkA.Rotation = 42
+            local checkB = box(8, 8, 6, 1.6, 1); checkB.Rotation = -48
+        else
+            box(8, 5, 2, 6, 1)
+        end
+    elseif kind == "users" or kind == "user-group" then
+        local headA = create("Frame", {Position = UDim2.fromOffset(3, 2), Size = UDim2.fromOffset(5, 5)}, holder)
+        corner(headA, 3); outlined(headA, 1.5)
+        local headB = create("Frame", {Position = UDim2.fromOffset(11, 3), Size = UDim2.fromOffset(4, 4)}, holder)
+        corner(headB, 2); outlined(headB, 1.4)
+        local bodyA = create("Frame", {Position = UDim2.fromOffset(1, 10), Size = UDim2.fromOffset(10, 6)}, holder)
+        corner(bodyA, 3); outlined(bodyA, 1.5)
+        local bodyB = create("Frame", {Position = UDim2.fromOffset(10, 11), Size = UDim2.fromOffset(7, 5)}, holder)
+        corner(bodyB, 3); outlined(bodyB, 1.4)
+    elseif kind == "activity" or kind == "chart" then
+        local points = {{1, 10, 3, 2}, {5, 7, 3, 5}, {9, 9, 3, 3}, {13, 2, 3, 10}}
+        for _, point in ipairs(points) do box(point[1], point[2], point[3], point[4], 1) end
+    elseif kind == "map" then
+        local pin = create("Frame", {Position = UDim2.fromOffset(3, 2), Size = UDim2.fromOffset(12, 12)}, holder)
+        corner(pin, 6); outlined(pin, 1.8)
+        local center = create("Frame", {Position = UDim2.fromOffset(7, 6), Size = UDim2.fromOffset(4, 4)}, holder)
+        corner(center, 2); solid(center)
+        local stem = box(8, 13, 2, 4, 1)
+    elseif kind == "target" then
+        local outer = create("Frame", {Position = UDim2.fromOffset(2, 2), Size = UDim2.fromOffset(14, 14)}, holder)
+        corner(outer, 7); outlined(outer, 1.5)
+        local inner = create("Frame", {Position = UDim2.fromOffset(6, 6), Size = UDim2.fromOffset(6, 6)}, holder)
+        corner(inner, 3); outlined(inner, 1.5)
+        box(8, 8, 2, 2, 1)
+    elseif kind == "clock" then
+        local clock = create("Frame", {Position = UDim2.fromOffset(2, 2), Size = UDim2.fromOffset(14, 14)}, holder)
+        corner(clock, 7); outlined(clock, 1.6)
+        box(8, 5, 2, 5, 1); box(9, 9, 4, 2, 1)
+    elseif kind == "file-text" or kind == "file" then
+        local page = create("Frame", {Position = UDim2.fromOffset(4, 1), Size = UDim2.fromOffset(10, 16)}, holder)
+        corner(page, 2); outlined(page, 1.5)
+        box(6, 6, 6, 1, 1); box(6, 9, 6, 1, 1); box(6, 12, 4, 1, 1)
     else
         box(5, 5, 8, 8, 3)
     end
@@ -970,14 +1007,19 @@ function ForktUI:CreateWindow(options)
     -- Redesigned Toast / Notification Container
     ------------------------------------------------------------------
     local toasts = create("Frame", {
-        AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -14),
-        Size = UDim2.new(0, 290, 1, -28), BackgroundTransparency = 1, ZIndex = 60,
+        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 54),
+        Size = UDim2.new(0, 300, 1, -70), BackgroundTransparency = 1, ZIndex = 60,
     }, gui)
     create("UIListLayout", {
-        Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder,
-        VerticalAlignment = Enum.VerticalAlignment.Bottom,
+        Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
+        VerticalAlignment = Enum.VerticalAlignment.Top,
         HorizontalAlignment = Enum.HorizontalAlignment.Right,
     }, toasts)
+    connect(gui:GetPropertyChangedSignal("AbsoluteSize"), function()
+        local width = gui.AbsoluteSize.X
+        toasts.Size = UDim2.new(0, math.clamp(width - 24, 220, 300), 1, -70)
+        toasts.Position = UDim2.new(1, -12, 0, 54)
+    end)
 
     ------------------------------------------------------------------
     -- External Shortcuts Overlay (Draggable Floating Panel)
@@ -1058,7 +1100,8 @@ function ForktUI:CreateWindow(options)
         separator.Position = UDim2.new(0, sidebarW, 0, 0)
         pageArea.Position = UDim2.new(0, sidebarW + 1, 0, 0)
         pageArea.Size = UDim2.new(1, -(sidebarW + 1), 1, 0)
-        toasts.Size = UDim2.new(0, compact and 240 or 290, 1, -28)
+        toasts.Size = UDim2.new(0, compact and 240 or 290, 1, -70)
+        toasts.Position = UDim2.new(1, -12, 0, HEADER + 8)
         for _, tab in ipairs(window.Tabs) do layoutTab(tab) end
     end
 
@@ -1634,9 +1677,10 @@ function ForktUI:CreateWindow(options)
                 elementOrder = elementOrder + 1
                 local text = create("TextLabel", {
                     Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
-                    Font = Enum.Font.GothamMedium, Text = data.Text or data.Name or "Label", TextSize = 12,
+                    Font = Enum.Font.GothamMedium, Text = data.Text or data.Name or "Label", TextSize = data.TextSize or 12,
                     TextColor3 = typeof(data.Color) == "Color3" and data.Color or T.Dim,
-                    TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+                    TextWrapped = true, RichText = data.RichText == true,
+                    TextXAlignment = Enum.TextXAlignment.Left,
                     LayoutOrder = elementOrder,
                 }, items)
                 pad(text, 2, 2, 4, 4)
@@ -1644,7 +1688,85 @@ function ForktUI:CreateWindow(options)
                     Instance = text,
                     SetText = function(_, value) text.Text = tostring(value) end,
                     SetColor = function(_, col) if typeof(col) == "Color3" then text.TextColor3 = col end end,
+                    SetRichText = function(_, enabled) text.RichText = enabled == true end,
                     Destroy = function() if text and text.Parent then text:Destroy() end end,
+                }
+            end
+
+            -- Divider --------------------------------------------------
+            function sectionObject:AddDivider(data)
+                data = type(data) == "table" and data or {}
+                elementOrder = elementOrder + 1
+                local holder = create("Frame", {
+                    Size = UDim2.new(1, 0, 0, data.Height or 12), BackgroundTransparency = 1,
+                    LayoutOrder = elementOrder,
+                }, items)
+                local line = create("Frame", {
+                    AnchorPoint = Vector2.new(0, .5), Position = UDim2.new(0, 2, .5, 0),
+                    Size = UDim2.new(1, -4, 0, 1), BackgroundColor3 = data.Color or T.Divider,
+                    BorderSizePixel = 0,
+                }, holder)
+                return {Instance = holder, Destroy = function() holder:Destroy() end}
+            end
+
+            -- Stat -----------------------------------------------------
+            function sectionObject:AddStat(data)
+                data = data or {}
+                elementOrder = elementOrder + 1
+                local row = create("Frame", {
+                    Size = UDim2.new(1, 0, 0, 54), BackgroundColor3 = T.Card,
+                    BorderSizePixel = 0, LayoutOrder = elementOrder,
+                }, items)
+                corner(row, 8); stroke(row, T.Border, 1, .45); pad(row, 10, 10, 6, 6)
+                local title = label(row, data.Name or "Statistic", 11, T.Dim, false)
+                title.Size = UDim2.new(1, 0, 0, 17)
+                local value = label(row, tostring(data.Value == nil and "—" or data.Value), 18, data.Color or T.Text, true)
+                value.Position = UDim2.fromOffset(0, 18); value.Size = UDim2.new(1, 0, 0, 25)
+                return {
+                    Instance = row,
+                    SetValue = function(_, nextValue) value.Text = tostring(nextValue) end,
+                    SetName = function(_, nextName) title.Text = tostring(nextName) end,
+                    SetColor = function(_, nextColor) if typeof(nextColor) == "Color3" then value.TextColor3 = nextColor end end,
+                    Destroy = function() row:Destroy() end,
+                }
+            end
+
+            -- Progress -------------------------------------------------
+            function sectionObject:AddProgress(data)
+                data = data or {}
+                elementOrder = elementOrder + 1
+                local row = newRow(42)
+                row.LayoutOrder = elementOrder
+                local title = label(row, data.Name or "Progress", 12, T.Text, false)
+                title.Position = UDim2.fromOffset(2, 0); title.Size = UDim2.new(1, -74, 0, 18)
+                local valueLabel = label(row, "", 11, T.Dim, false)
+                valueLabel.Position = UDim2.new(1, -70, 0, 0); valueLabel.Size = UDim2.fromOffset(68, 18)
+                valueLabel.TextXAlignment = Enum.TextXAlignment.Right
+                local track = create("Frame", {
+                    Position = UDim2.fromOffset(2, 25), Size = UDim2.new(1, -4, 0, 7),
+                    BackgroundColor3 = T.Track, BorderSizePixel = 0,
+                }, row)
+                corner(track, 4)
+                local fill = create("Frame", {
+                    Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = data.Color or T.Accent,
+                    BorderSizePixel = 0,
+                }, track)
+                corner(fill, 4)
+                local minimum, maximum = tonumber(data.Min) or 0, tonumber(data.Max) or 100
+                if maximum <= minimum then maximum = minimum + 1 end
+                local current = math.clamp(tonumber(data.Value) or minimum, minimum, maximum)
+                local function render(instant)
+                    local ratio = math.clamp((current - minimum) / (maximum - minimum), 0, 1)
+                    valueLabel.Text = data.ShowPercent == false and tostring(current) or (tostring(math.floor(ratio * 100 + .5)) .. "%")
+                    local goal = {Size = UDim2.new(ratio, 0, 1, 0)}
+                    if instant then fill.Size = goal.Size else tween(fill, FAST, goal) end
+                end
+                render(true)
+                return {
+                    Instance = row,
+                    SetValue = function(_, nextValue) current = math.clamp(tonumber(nextValue) or minimum, minimum, maximum); render(false) end,
+                    SetColor = function(_, nextColor) if typeof(nextColor) == "Color3" then fill.BackgroundColor3 = nextColor end end,
+                    Destroy = function() row:Destroy() end,
                 }
             end
 
@@ -1663,7 +1785,7 @@ function ForktUI:CreateWindow(options)
                     AnchorPoint = Vector2.new(1, .5), Position = UDim2.new(1, -44, .5, 0),
                     Size = UDim2.fromOffset(20, 20), BackgroundColor3 = T.Control,
                     BackgroundTransparency = 0.4, BorderSizePixel = 0,
-                    Font = Enum.Font.GothamBold, Text = "⚡", TextSize = 10, TextColor3 = T.Muted,
+                    Font = Enum.Font.GothamBold, Text = "⌘", TextSize = 11, TextColor3 = T.Muted,
                     AutoButtonColor = false,
                 }, row)
                 corner(scBtn, 5)
@@ -1745,16 +1867,22 @@ function ForktUI:CreateWindow(options)
                 local row = newRow(38)
                 local button = create("TextButton", {
                     AnchorPoint = Vector2.new(0, .5), Position = UDim2.new(0, 0, .5, 0), Size = UDim2.new(1, 0, 0, 30),
-                    BackgroundColor3 = typeof(data.Color) == "Color3" and data.Color or T.Control,
+                    BackgroundColor3 = T.Control,
                     BorderSizePixel = 0, Text = data.Name or "Button",
-                    Font = Enum.Font.GothamBold, TextSize = 13, TextColor3 = T.Text, AutoButtonColor = false,
+                    Font = Enum.Font.GothamBold, TextSize = 13,
+                    TextColor3 = typeof(data.Color) == "Color3" and data.Color or T.Text, AutoButtonColor = false,
                 }, row)
-                corner(button, 7); stroke(button, T.Border, 1, .3)
+                corner(button, 7)
+                local buttonStroke = stroke(button, typeof(data.Color) == "Color3" and data.Color or T.Border, 1, .48)
                 local press = create("UIScale", {Scale = 1}, button)
-                local baseColor = button.BackgroundColor3
-                connect(button.MouseEnter, function() tween(button, FAST, {BackgroundColor3 = T.ControlHover}) end)
+                local baseColor = T.Control
+                connect(button.MouseEnter, function()
+                    tween(button, FAST, {BackgroundColor3 = T.ControlHover})
+                    tween(buttonStroke, FAST, {Transparency = .18})
+                end)
                 connect(button.MouseLeave, function()
                     tween(button, FAST, {BackgroundColor3 = baseColor})
+                    tween(buttonStroke, FAST, {Transparency = .48})
                     tween(press, FAST, {Scale = 1})
                 end)
                 connect(button.MouseButton1Down, function() tween(press, FAST, {Scale = .97}) end)
@@ -1766,8 +1894,10 @@ function ForktUI:CreateWindow(options)
             -- Slider ---------------------------------------------------
             function sectionObject:AddSlider(data)
                 data = data or {}
-                local minimum, maximum = data.Min or 0, data.Max or 100
-                local increment = data.Increment or 1
+                local minimum, maximum = tonumber(data.Min) or 0, tonumber(data.Max) or 100
+                if maximum < minimum then minimum, maximum = maximum, minimum end
+                local increment = math.abs(tonumber(data.Increment) or 1)
+                if increment < 0.000001 then increment = 1 end
                 local decimals = countDecimals(increment)
                 local suffix = data.Suffix or ""
                 local function snap(raw)
@@ -1857,8 +1987,10 @@ function ForktUI:CreateWindow(options)
             -- Range slider (Fixed dual-handle left & right logic) -------
             function sectionObject:AddRangeSlider(data)
                 data = data or {}
-                local minimum, maximum = data.Min or 0, data.Max or 100
-                local increment = data.Increment or 1
+                local minimum, maximum = tonumber(data.Min) or 0, tonumber(data.Max) or 100
+                if maximum < minimum then minimum, maximum = maximum, minimum end
+                local increment = math.abs(tonumber(data.Increment) or 1)
+                if increment < 0.000001 then increment = 1 end
                 local decimals = countDecimals(increment)
                 local suffix = data.Suffix or ""
                 local function snap(raw)
